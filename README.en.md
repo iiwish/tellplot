@@ -57,15 +57,11 @@ Most chart libraries help you draw data. TellPlot also lets users shape the stor
 
 ## Quick Start
 
-These docs describe the local `tellplot@2.0.0` candidate. Install the verified candidate artifact
-in an existing host project:
+These docs describe the published `tellplot@2.0.0`. Install it in an existing host project:
 
 ```bash
-pnpm add ./tellplot-2.0.0.tgz
+pnpm add tellplot@^2.0.0
 ```
-
-After `2.0.0` is published to the registry, hosts can use `pnpm add tellplot@^2.0.0`. This document
-does not claim that 2.0 has been published.
 
 Create an editable multi-series column chart in any browser application:
 
@@ -226,6 +222,5 @@ It is a source-available Fair Source license, not an OSI-approved open source li
   [GitHub Issues](https://github.com/iiwish/tellplot/issues); see the [support guide](SUPPORT.md)
   for other channels.
 
-This repository currently produces a local `tellplot@2.0.0` candidate. It does not claim an npm,
-Git tag, GitHub Release, or Production release. The published `tellplot@1.0.0` lineage remains
-separate and immutable.
+Versions after `2.0.0` are not currently published to npm; the source remains available in this
+repository.

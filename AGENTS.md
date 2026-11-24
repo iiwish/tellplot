@@ -2,6 +2,11 @@
 
 ## 项目状态
 
+- 当前状态（2026-11-24）：用户已确认产品定位调整（`product-design.md` 2.0.0）：主要用户为财务分析与汇报
+  用户，主要交付物为 `https://tellplot.com` 在线工具，`tellplot` 引擎包为支撑层。`tellplot@1.0.0` 与
+  `tellplot@2.0.0` 永久为 MIT；`FSL-1.1-MIT` 从 2.0.0 之后的版本生效。2.0.0 之后的版本暂停 npm 公开发布，
+  源码继续在 GitHub 公开。G009 在线工具第一阶段范围已确认，但 technical plan、TDR 与 work graph 尚未
+  起草和批准，因此尚不可开始实现。
 - 当前阶段：T101-T116、G002 / T117、G002-R1 / T118、G002-R2 / T119、G002-R3 / T122、
   G004 / T123、G006 / T125-T129 与 G007 / T131 均已验收；`tellplot@1.0.0` 已发布到 npm 和 GitHub。
 - G008 / T132-T134 已完成并处于 `Needs_Review`；官网由 Vercel 从 clean Git source 部署到
@@ -28,12 +33,13 @@
   commit为 `5a26352fc16ce4173d11be0f8ad0c7b947207675`，remote `main` tree与 recovery candidate tree均为
   `ec575b7c8c571bab340337a6c70eab324fa9596e`。目标 focus case在 current、previous与 WebKit 18.4七个
   项目中均首次通过。用户于2026-08-31明确完成 G003-R2A、G003-R2B与 T146-T149目标级验收，均处于
-  `Accepted`。`v2.0.0` tag、release workflow、npm stage/publish与 GitHub Release仍未授权且未执行；Vercel按
+  `Accepted`。`tellplot@2.0.0` 已于 2026-08-31 以 MIT 发布到 npm，`v2.0.0` tag 已存在；Vercel按
   既有 main Production source合同自动部署 final merge commit并成功，未执行手动 promotion。
 - 当前仓库以 `tellplot` 作为唯一公共包；内部 `@tellplot/core`、`@tellplot/editor`、`@tellplot/react`、
   `@tellplot/vue` 均为 private workspace layers。playground、单元/组件/E2E/兼容性测试和单包发布 evidence
-  共同验证公共入口；npm Registry 不保留 scoped 可安装版本，发布使用 stage-only Trusted Publisher、人类
-  2FA approval 与 SLSA provenance。
+  共同验证公共入口；npm Registry 不保留 scoped 可安装版本。已发布版本使用 stage-only Trusted Publisher、
+  人类 2FA approval 与 SLSA provenance；2.0.0 之后暂停 npm 发布，引擎只服务 `apps/playground` 在线工具，
+  恢复发布需用户独立明确授权。
 - 产品 SSOT：`.ai-platform/docs/product-design.md`。
 - 项目原则：`.ai-platform/memory/constitution.md`。
 - 技术决策：`.ai-platform/docs/technology-decision-record.md`。
@@ -44,7 +50,9 @@
 
 ## 工作边界
 
-- 产品是基于 G2 的轻量可编辑基础图表库，当前内建瀑布图、分类条形图和分类柱状图。
+- 产品是面向财务分析与汇报用户的在线叙事图表工具（`apps/playground`），由基于 G2 的 `tellplot` 引擎
+  支撑；当前内建瀑布图、分类条形图和分类柱状图。在线工具只消费引擎公共入口，不向引擎包增加路由、
+  存储或度量依赖。
 - 原始财务数据不可被图表编辑动作直接改写。
 - 直接操作、结构大纲、键盘和宿主调用必须进入同一套确定性命令。
 - 核心不建设 AI、Agent、Dashboard、服务端工作流或通用图表插件系统。
@@ -65,6 +73,9 @@
 - 禁止 `any`、`@ts-ignore`、`@ts-expect-error`，除非批准的技术决策记录明确说明原因。
 - 公共 API 必须有明确类型和文档。
 - 所有财务聚合、顺序和层级变更必须有不变量测试。
+- 在线工具层（`apps/playground`）验证阶段采用轻量门禁：只要求 lint、typecheck、单元测试和 Chromium 主流程
+  E2E，不要求三层终审、上一版浏览器矩阵和逐任务 evidence；触及 `packages/*` 的变更继续适用引擎完整质量
+  要求。边界以 `constitution.md` 为准。
 - 不得使用猜测图形边界的方式代替 G2 提供的事件目标、比例尺或场景图能力。
 
 ## Git 与交付
@@ -73,6 +84,7 @@
 - 不覆盖或回滚用户的无关变更。
 - 未经用户明确授权，不执行 push、PR、merge、publish 或其他远程变更。
 - 使用 Conventional Commits。
+- 暂不接受外部代码贡献：欢迎 issue 与反馈，不合并外部代码 PR（`FSL-1.1-MIT` 下保持单一版权以便商业授权）。
 - 产品、架构和任务 artifact 必须经过明确审批闸门。
 
 ## 语言

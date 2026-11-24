@@ -2,15 +2,17 @@
 
 ## Metadata
 
-- Version: 0.58.0
+- Version: 0.59.0
 - Status: Active
-- Last updated: 2026-08-31
+- Last updated: 2026-11-24
 - Scope: T101-T116、G002 系列、G004、G006 与 G007 已验收；`tellplot@1.0.0` 已完成公开发布；
   G003 产品、breaking contract、TDR-025、technical plan 与 work graph 已确认；T135-T141 与 G003 已完成
   质量矩阵、三层终审和用户验收；G003-R1 2.0 发布准备范围、TDR-026、plan 与 T142-T145 work graph
   已确认，T142-T145 与 G003-R1 已完成本地门禁、加测与用户验收并处于 `Accepted`；G003-R2A已形成
   clean-source local commit candidate；G003-R2B已通过 T149-A004完成 final PR、fresh CI、merge与 post-merge
-  main CI；用户于2026-08-31完成 G003-R2A、G003-R2B与 T146-T149目标级验收，均处于 `Accepted`
+  main CI；用户于2026-08-31完成 G003-R2A、G003-R2B与 T146-T149目标级验收，均处于 `Accepted`；
+  `tellplot@2.0.0` 已于 2026-08-31 以 MIT 发布到 npm；用户于 2026-11-24 确认 `product-design.md` 2.0.0
+  定位调整与 G009 在线工具第一阶段范围，G009 的 technical plan、TDR 与 work graph 尚未起草，未分配任务编号
 
 ## Goal-Level Delivery
 
@@ -37,6 +39,7 @@
 | G005 - 四包公开稳定版发布 | Superseded | T130 的安全门禁由 G007 复用；四包公开目标由单包决策取代 |
 | G006 - 框架无关编辑器架构 | Accepted | T125-T129；内部四层架构、完整编辑器与质量门禁已验收 |
 | G007 - 单包分发与公开发布 | Accepted | T131；`tellplot@1.0.0` 已发布，内部 core/editor/React/Vue layers 保持 private |
+| G009 - 在线工具第一阶段 | 范围 Confirmed，Planning 待起草 | 尚无任务编号；US-009 至 US-014 范围已于 2026-11-24 确认，technical plan、TDR 与 work graph 待起草和批准 |
 
 ## T001 - 确认产品设计与项目章程
 

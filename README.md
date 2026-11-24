@@ -54,13 +54,11 @@
 
 ## 快速开始
 
-当前文档对应本地 `tellplot@2.0.0` candidate。在已有宿主项目中安装经验证的候选制品：
+当前文档对应已发布的 `tellplot@2.0.0`。在已有宿主项目中安装：
 
 ```bash
-pnpm add ./tellplot-2.0.0.tgz
+pnpm add tellplot@^2.0.0
 ```
-
-`2.0.0` 正式发布到 registry 后，宿主可改用 `pnpm add tellplot@^2.0.0`。当前说明不表示 2.0 已发布。
 
 在任意浏览器应用中创建可编辑的多序列柱状图：
 
@@ -213,5 +211,4 @@ pnpm test:framework-matrix
 - 如需竞争性商业使用授权，请通过 [GitHub Issues](https://github.com/iiwish/tellplot/issues) 联系作者，
   其他渠道见[支持指南](SUPPORT.md)。
 
-本仓库当前生成本地 `tellplot@2.0.0` candidate；这不表示 npm、Git tag、GitHub Release 或 Production 已发布。
-已发布的 `tellplot@1.0.0` lineage 保持独立且不可改写。
+`2.0.0` 之后的版本暂不发布到 npm；源码继续在本仓库公开。

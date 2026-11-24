@@ -2,8 +2,18 @@
 
 ## North Star
 
-TellPlot 让不同前端技术栈用简洁、稳定的 API 嵌入可编辑基础图表，并把状态、渲染、动画、交互和导出
-统一在基于 G2 的框架无关实现中。
+TellPlot 让财务分析与汇报用户把表格数据直接变成可调整叙事的图：粘贴数据，在图上调整顺序、分组、折叠和
+强调，然后导出可以放进汇报材料的高清图。主要交付物是 `https://tellplot.com` 在线工具；基于 G2 的框架
+无关 `tellplot` 引擎是支撑层，继续把状态、渲染、动画、交互和导出统一在一套实现中。
+
+## Direction
+
+1. 在线工具（G009 第一阶段，范围已确认）。
+2. Excel 插件（未确认）：选中单元格直接出图，以第一阶段的回访数据为启动条件。
+3. PowerPoint 插件（未确认）：需要先回答插入静态图后如何回到可编辑状态，以及原生图形是否值得投入。
+
+链接分享（Cloudflare Worker + R2 加密快照）是第一阶段之后的首个追加方向，未确认。2.0.0 之后的版本暂停
+npm 公开发布，源码继续在 GitHub 以 `FSL-1.1-MIT` 公开；`tellplot@1.0.0` 与 `tellplot@2.0.0` 保持 MIT。
 
 ## Planning Model
 
@@ -130,6 +140,18 @@ TellPlot 让不同前端技术栈用简洁、稳定的 API 嵌入可编辑基础
 - Outcome: `tellplot@1.0.0` 已从受保护的 `v1.0.0` tag 完成 stage-only Trusted Publishing、人类 2FA
   approval 和公开发布；package/framework/browser/security/isolated-source 门禁、fresh install、provenance、
   GitHub Release 与 Registry evidence 全部一致，四个 scoped bootstrap packages 无可安装版本。
+
+## G009 在线工具第一阶段
+
+- Status: 范围 Confirmed，Planning 待起草
+- Goal: 验证财务分析与汇报用户会不会反复回来使用 `https://tellplot.com` 在线工具。
+- Included scope: 表格粘贴导入与数据面板、浏览器本地图表库与单文件导入导出、高清 PNG/复制图片/SVG
+  导出、面向分析师的首页与示例入口、匿名使用度量与隐私说明、“专业版”意愿探测入口；界面只提供简体中文。
+- Excluded scope: 账号、支付、链接分享与服务端保存、协同、Excel/PowerPoint 插件、新图表家族、`.xlsx`
+  上传、AI 和移动端编辑。
+- Acceptance: SC-009 至 SC-012；SC-010 达成才进入第二阶段范围确认。
+- Boundary: 只在 `apps/playground` 中实现并只消费 `tellplot` 公共入口；在线工具层采用验证阶段轻量门禁，
+  `packages/*` 质量要求不变。technical plan、TDR 与 work graph 尚未起草和批准，度量工具在 TDR 中决策。
 
 ## Decision Gates
 

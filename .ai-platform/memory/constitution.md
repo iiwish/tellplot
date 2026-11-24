@@ -2,10 +2,11 @@
 
 ## Metadata
 
-- Version: 0.5.0
+- Version: 0.6.0
 - Status: Confirmed
-- Last updated: 2026-07-29
-- Approval: 用户已确认轻量基础图表库、框架无关编辑器核心与目标级交付方式
+- Last updated: 2026-11-24
+- Approval: 用户已确认轻量基础图表库、框架无关编辑器核心与目标级交付方式；用户于 2026-11-24 明确批准
+  在线工具层（`apps/playground`）验证阶段的轻量质量门禁，引擎层要求不变
 
 ## Purpose
 
@@ -59,7 +60,8 @@ React 与 Vue 三种已确认宿主合同共同约束；其他抽象不得由目
 
 ### P-010 Evidence over assertion
 
-质量结论来自类型检查、单元测试、真实浏览器、可访问性、性能和图表输出证据。
+质量结论来自类型检查、单元测试、真实浏览器、可访问性、性能和图表输出证据。在线工具层验证阶段的证据
+范围按 Testing And Quality 中的轻量门禁执行。
 
 ## Testing And Quality
 
@@ -69,6 +71,18 @@ React 与 Vue 三种已确认宿主合同共同约束；其他抽象不得由目
 - 性能测试使用目标规模和真实 G2 图形，不以空图或纯 Mock 代替。
 - 可访问性覆盖键盘路径、焦点反馈、状态播报和 reduced motion。
 - 公共包验证 ESM、CJS、类型声明、imperative DOM、React、Vue 和浏览器兼容。
+
+### 在线工具层轻量门禁（验证阶段）
+
+- 适用范围：只限在线工具层 `apps/playground` 的变更，且只在产品验证阶段（G009 第一阶段及其验收判定前）
+  有效。
+- 要求：lint、typecheck、单元测试和 Chromium 主流程 E2E 全部通过。
+- 不要求：三层终审、上一版浏览器矩阵和逐任务 evidence。
+- 不适用：任何触及引擎层 `packages/*` 的变更，包括为在线工具而修改引擎；这类变更继续适用上述全部要求，
+  财务不变量测试和现有质量矩阵保持不变。
+- 风险：上一版浏览器与非 Chromium 浏览器上的在线工具问题可能晚于上线发现。
+- 退出条件：验证阶段结束、在线工具进入付费或账号等后续目标，或用户另行决定时，重新评估并在本章程中
+  记录结论。
 
 ## Security And Privacy
 
@@ -88,7 +102,8 @@ React 与 Vue 三种已确认宿主合同共同约束；其他抽象不得由目
 
 - 用户批准一个大目标的范围、不可变边界和最终验收标准。
 - 每个目标可以包含多个内部任务、测试循环和修复步骤。
-- 内部任务不设置逐项用户验收；执行方负责连续完成、复核和整合 evidence。
+- 内部任务不设置逐项用户验收；执行方负责连续完成、复核和整合 evidence。在线工具层验证阶段的复核与
+  evidence 范围按轻量门禁执行。
 - 目标完成后统一进入 `Needs_Review`，由用户查看目标级成果并验收。
 - breaking public API、schema、依赖、远程 Git、publish、release 和范围扩张始终保留独立人工闸门。
 
@@ -97,7 +112,8 @@ React 与 Vue 三种已确认宿主合同共同约束；其他抽象不得由目
 - `main` 保持可追溯、可构建的稳定历史。
 - 不覆盖或回滚用户的无关工作。
 - 未经明确授权，不执行 stage、commit、push、PR、merge、publish 或 release。
-- 目标完成前执行 spec compliance、代码质量和 QA review；用户只接收合并后的目标级结论。
+- 目标完成前执行 spec compliance、代码质量和 QA review；用户只接收合并后的目标级结论。在线工具层验证
+  阶段的变更按 Testing And Quality 的轻量门禁执行，不要求三层终审。
 
 ## Change Process
 

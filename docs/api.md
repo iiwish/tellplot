@@ -1,12 +1,11 @@
 # TellPlot 公共 API
 
 ```bash
-pnpm add ./tellplot-2.0.0.tgz
+pnpm add tellplot@^2.0.0
 ```
 
-本文对应本地 `tellplot@2.0.0` candidate。根入口、core、React 和 Vue 使用同一个 candidate tarball；只允许
-从下列声明的 subpath 导入。`2.0.0` 正式发布到 registry 后才能改用
-`pnpm add tellplot@^2.0.0`；当前说明不表示 2.0 已发布。
+本文对应已发布的 `tellplot@2.0.0`。根入口、core、React 和 Vue 来自同一个包；只允许从下列声明的 subpath
+导入。
 
 ## `tellplot/core`
 
