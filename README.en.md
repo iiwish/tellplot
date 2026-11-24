@@ -23,7 +23,7 @@
   <a href="https://www.npmjs.com/package/tellplot"><img src="https://img.shields.io/npm/v/tellplot?color=0969da&label=npm" alt="npm version"></a>
   <a href="https://github.com/iiwish/tellplot/actions/workflows/ci.yml"><img src="https://github.com/iiwish/tellplot/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
   <a href="https://www.npmjs.com/package/tellplot"><img src="https://img.shields.io/npm/types/tellplot?color=3178c6" alt="TypeScript types"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/iiwish/tellplot?color=1f883d" alt="MIT license"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-FSL--1.1--MIT-1f883d" alt="FSL-1.1-MIT license"></a>
 </p>
 
 <p align="center">
@@ -208,7 +208,23 @@ accessibility, performance, and pull request requirements.
 
 ## License
 
-TellPlot is available under the [MIT License](LICENSE).
+TellPlot releases after `2.0.0` are licensed under the
+[Functional Source License, Version 1.1, MIT Future License](LICENSE) (SPDX: `FSL-1.1-MIT`).
+It is a source-available Fair Source license, not an OSI-approved open source license.
+
+- Any purpose other than a Competing Use is permitted, including internal use, non-commercial
+  education and research, and professional services provided to a licensee using TellPlot.
+- A Competing Use means making the software available to others in a commercial product or service
+  that substitutes for TellPlot, substitutes for another product or service the author offers using
+  TellPlot, or offers the same or substantially similar functionality. The [LICENSE](LICENSE) text
+  is authoritative.
+- Each version additionally becomes available under the MIT License on the second anniversary of
+  its release.
+- The published `tellplot@1.0.0` and `tellplot@2.0.0` were released under the MIT License and remain
+  MIT-licensed.
+- For a commercial license covering a Competing Use, contact the author through
+  [GitHub Issues](https://github.com/iiwish/tellplot/issues); see the [support guide](SUPPORT.md)
+  for other channels.
 
 This repository currently produces a local `tellplot@2.0.0` candidate. It does not claim an npm,
 Git tag, GitHub Release, or Production release. The published `tellplot@1.0.0` lineage remains

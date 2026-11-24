@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "description": "TellPlot lightweight editable chart library workspace",
-  "license": "MIT",
+  "license": "FSL-1.1-MIT",
   "homepage": "https://tellplot.com",
   "repository": {
     "type": "git",

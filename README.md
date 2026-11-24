@@ -23,7 +23,7 @@
   <a href="https://www.npmjs.com/package/tellplot"><img src="https://img.shields.io/npm/v/tellplot?color=0969da&label=npm" alt="npm 版本"></a>
   <a href="https://github.com/iiwish/tellplot/actions/workflows/ci.yml"><img src="https://github.com/iiwish/tellplot/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI 状态"></a>
   <a href="https://www.npmjs.com/package/tellplot"><img src="https://img.shields.io/npm/types/tellplot?color=3178c6" alt="TypeScript 类型"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/iiwish/tellplot?color=1f883d" alt="MIT 许可证"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-FSL--1.1--MIT-1f883d" alt="FSL-1.1-MIT 许可证"></a>
 </p>
 
 <p align="center">
@@ -200,7 +200,18 @@ pnpm test:framework-matrix
 
 ## 许可证
 
-TellPlot 基于 [MIT License](LICENSE) 开源。
+`2.0.0` 之后发布的 TellPlot 版本采用
+[Functional Source License, Version 1.1, MIT Future License](LICENSE)（SPDX：`FSL-1.1-MIT`）。
+这是源码可见（Fair Source）许可证，不是 OSI 认可的开源许可证。
+
+- 允许除竞争性使用（Competing Use）之外的一切用途，包括内部使用、非商业教育与研究，以及使用 TellPlot
+  为被许可方提供专业服务。
+- 竞争性使用指在商业产品或服务中向他人提供可替代 TellPlot、可替代作者使用 TellPlot 提供的其他产品或服务，
+  或具备相同或实质相似功能的软件；具体以 [LICENSE](LICENSE) 原文为准。
+- 每个版本在发布满两年后，自动额外以 MIT License 授权。
+- 已发布的 `tellplot@1.0.0` 与 `tellplot@2.0.0` 以 MIT License 发布，仍继续适用 MIT。
+- 如需竞争性商业使用授权，请通过 [GitHub Issues](https://github.com/iiwish/tellplot/issues) 联系作者，
+  其他渠道见[支持指南](SUPPORT.md)。
 
 本仓库当前生成本地 `tellplot@2.0.0` candidate；这不表示 npm、Git tag、GitHub Release 或 Production 已发布。
 已发布的 `tellplot@1.0.0` lineage 保持独立且不可改写。

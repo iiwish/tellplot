@@ -5,6 +5,12 @@ TellPlot 使用 Semantic Versioning。稳定版本的 breaking public API、sche
 
 ## Unreleased
 
+### Changed
+
+- 项目许可证由 MIT 改为 Functional Source License 1.1, MIT Future License（`FSL-1.1-MIT`，源码可见 /
+  Fair Source）：允许除竞争性使用外的一切用途，每个版本发布满两年后转为 MIT。已发布的 `1.0.0` 与
+  `2.0.0` 仍为 MIT。
+
 ### Fixed
 
 - 图表框选拖到绘图区外松开时仍会完成当前选区并打开分组命名弹窗；元素拖拽在图外松开仍保持取消语义。

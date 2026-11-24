@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test.describe('TellPlot 开源官网', () => {
+test.describe('TellPlot 官网', () => {
   test('首页以真实图表呈现产品并切换图表家族', async ({ page }) => {
     await page.goto('/');
 

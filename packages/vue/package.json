@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "description": "Thin Vue 3 adapter for the framework-neutral TellPlot editor",
-  "license": "MIT",
+  "license": "FSL-1.1-MIT",
   "homepage": "https://tellplot.com",
   "repository": {
     "type": "git",
