@@ -3,9 +3,9 @@
 ## Metadata
 
 - Goal ID: `G003-R2A`
-- Version: 1.0.0
+- Version: 1.1.0
 - Status: Confirmed
-- Last updated: 2026-08-28
+- Last updated: 2026-08-31
 - Approval: 用户于 2026-08-28 明确批准创建并执行 G003-R2A，允许只读 fetch、remote reconciliation、
   clean-source 集成和本地 commit candidate；不授权 push、PR、merge、tag 或公开发布。
 - Governing decision: TDR-026 与 `.ai-platform/evidence/T145/release-authorization.md` 的 Approval 1。
@@ -57,3 +57,8 @@
 
 本目标完成只形成本地 commit candidate。`push`、PR、merge、tag、workflow dispatch、npm stage/public approval、
 GitHub Release、dist-tag 和 production promotion 均为 `Not_Run_Not_Authorized`。
+
+## Completion
+
+T146-T148的 remote reconciliation、clean-source integration、candidate identity和三视角 review均已通过；用户于
+2026-08-31明确完成 G003-R2A目标级验收，目标状态为 `Accepted`。该验收不扩大 public release授权。

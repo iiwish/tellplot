@@ -145,6 +145,9 @@ G003-R1 完成后只进入 `Needs_Review`。后续至少需要两个独立明确
   G003/T135-T141 完成目标级验收，采用 G003-R1 作为 2.0 本地发布准备目标。
 - 2026-08-28：沿用此前明确边界，远程 Git 与实际 publish/release 不属于本目标执行授权。
 - 2026-08-28：当前 goal 创建授权确认 requirements scope；TDR-026、Technical Plan 与 Work Graph 仍需单独批准。
+- 2026-08-28：T142-T145 完成本地 release readiness 后，用户完成四序列工作台体验；额外 comparison
+  三浏览器 111/111 与专属无障碍语义 3/3 通过，用户据此明确批准 G003-R1 目标级验收。该验收不包含
+  Git handoff 或 public release 授权。
 
 ## Open Questions
 

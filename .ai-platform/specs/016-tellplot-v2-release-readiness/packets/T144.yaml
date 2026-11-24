@@ -2,7 +2,7 @@ schema_version: 1
 packet_id: EP-016-T144
 task_id: T144
 feature_id: 016-tellplot-v2-release-readiness
-packet_status: draft_pending_plan_approval
+packet_status: accepted
 mode: execute_one_task
 adapter: codex
 
@@ -17,6 +17,7 @@ governance_inputs:
   predecessor_packet: .ai-platform/specs/016-tellplot-v2-release-readiness/packets/T143.yaml
   predecessor_evidence: .ai-platform/evidence/T143
   approval_gates:
+    technical_plan_tdr_work_graph: Confirmed by user on 2026-08-28
     remote_git: Not authorized
     public_release: Not authorized
 

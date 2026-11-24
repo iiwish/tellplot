@@ -16,6 +16,7 @@ source allowlist与 T143 patch精确一致；evidence allowlist封闭。secret�
 - High: 0
 - Medium: 0
 - Low: 0
-- Verdict: Pass；G003-R2A 可进入 `Needs_Review`。
+- Verdict: Pass；执行完成时 G003-R2A进入 `Needs_Review`，用户于2026-08-31完成目标级验收后为
+  `Accepted`。
 
 Residual risk仅为尚未执行的远端 push/PR/CI/merge与 public release外部状态，全部保持独立未授权。

@@ -2,12 +2,13 @@
 
 ## Metadata
 
-- Version: 0.15.0
+- Version: 0.16.0
 - Status: Confirmed
-- Last updated: 2026-08-28
+- Last updated: 2026-08-31
 - Approval: TDR-001 至 TDR-024 的有效决策已按既有记录确认；用户于 2026-08-12 批准 G003 产品范围、
   精确 breaking public contract、TDR-025、technical plan 与 T135-T141 work graph；用户于 2026-08-28
-  批准 TDR-026、G003-R1 Technical Plan 与 T142-T145 Work Graph
+  批准 TDR-026、G003-R1 Technical Plan 与 T142-T145 Work Graph；用户于2026-08-31完成 G003-R2A、
+  G003-R2B与 T146-T149目标级验收
 
 ## Decision Context
 
@@ -568,5 +569,7 @@ TDR-025、G003 technical plan 与 T135-T141 work graph 已由用户于 2026-08-1
 T135-T141 与 G003 已由用户于 2026-08-28 完成目标级验收并标记为 `Accepted`。
 
 用户于 2026-08-28 确认 G003-R1 2.0 发布准备目标范围，并明确批准 TDR-026、Technical Plan 与
-T142-T145 Work Graph，状态为 `Confirmed`。T142 可按 self-contained packet 串行执行；依赖、远程 Git、
-publish、tag、release 或 production promotion 变化仍需独立审批，并运行兼容性、许可证和包边界检查。
+T142-T145 Work Graph；T142-T145与 G003-R1已于同日完成目标级验收并标记为 `Accepted`。G003-R2A、
+G003-R2B与 T146-T149已于2026-08-31完成 remote reconciliation、clean-source candidate、受保护 Git handoff、
+fresh CI、merge与用户目标级验收，均标记为 `Accepted`。Public release、tag、npm publish、GitHub Release或
+production promotion仍需独立审批，并运行对应兼容性、许可证和包边界检查。

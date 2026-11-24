@@ -4,11 +4,12 @@
 
 - Feature ID: `016-tellplot-v2-release-readiness`
 - Goal ID: `G003-R1`
-- Version: 1.0.0
-- Status: Confirmed
+- Version: 1.1.0
+- Status: Accepted
 - Last updated: 2026-08-28
-- Execution gate: G003/T135-T141 已 `Accepted`；TDR-026、Technical Plan 与本 Work Graph 已于
-  2026-08-28 获用户明确批准
+- Approval: G003/T135-T141 已 `Accepted`；TDR-026、Technical Plan 与本 Work Graph 已于 2026-08-28
+  获用户明确批准；用户完成界面体验且额外定向回归通过后，于同日明确批准 G003-R1 目标级验收
+- Execution gate: T142-T145 与 G003-R1 均为 `Accepted`；Git handoff 与 public release 仍未授权
 
 ## Epic E016 - Reproducible TellPlot 2.0 Release Readiness
 
@@ -30,7 +31,7 @@ G003 Accepted + TDR-026/Plan/Graph Confirmed
 
 ## T142 - 建立 2.0 Current-Release Contract 与 Pipeline
 
-- Status: Needs_Review
+- Status: Accepted
 - Priority: P0
 - Depends on: G003/T135-T141 Accepted（已满足）；TDR-026、plan 与 work graph Confirmed（已满足）
 - Blocks: T143-T145
@@ -60,7 +61,7 @@ G003 Accepted + TDR-026/Plan/Graph Confirmed
 
 ## T143 - 整合 Clean Source 并冻结最终 2.0 Artifact
 
-- Status: Running
+- Status: Accepted
 - Priority: P0
 - Depends on: T142 Needs_Review 且三层 review通过
 - Blocks: T144-T145
@@ -91,7 +92,7 @@ G003 Accepted + TDR-026/Plan/Graph Confirmed
 
 ## T144 - 完成 Fresh Full Release Rehearsal
 
-- Status: Draft
+- Status: Accepted
 - Priority: P0
 - Depends on: T143 Needs_Review 且 final artifact freeze review通过
 - Blocks: T145
@@ -120,7 +121,7 @@ G003 Accepted + TDR-026/Plan/Graph Confirmed
 
 ## T145 - 形成目标级 Review 与 Release Authorization Dossier
 
-- Status: Draft
+- Status: Accepted
 - Priority: P0
 - Depends on: T144 Needs_Review 且 full matrix/reviews通过
 - Blocks: G003-R1 Needs_Review；后续 Git handoff 与 public release approval
@@ -147,3 +148,15 @@ G003 Accepted + TDR-026/Plan/Graph Confirmed
 - Packet path: `.ai-platform/specs/016-tellplot-v2-release-readiness/packets/T145.yaml`
 - Evidence required: `.ai-platform/evidence/T145/summary.md`、`test-results.md`、`diff.patch`、`review.md`、
   `release-authorization.md`。
+
+## Goal Acceptance Gate
+
+- Result: Accepted。
+- Acceptance evidence: 用户于 2026-08-28 完成四序列工作台体验，反馈未发现问题，并明确授权在额外测试
+  无问题时批准 G003-R1 验收。
+- Acceptance replay: comparison rendering/interaction/export/responsive 在当前 Chromium、Firefox、WebKit
+  通过 111/111；comparison 专属 Inspector/narrative/a11y 语义通过 3/3。
+- Current status: T142-T145 与 G003-R1 均为 `Accepted`；local artifact、full matrix、三视角终审与授权 dossier
+  保持有效。
+- Still separate: fetch/reconcile、stage/commit/push/PR/merge 等 Git handoff，以及 annotated tag、workflow
+  dispatch、npm/GitHub public release 与 production promotion。

@@ -2,7 +2,8 @@
 
 ## Result
 
-- Status: Needs_Review
+- Status: Accepted
+- Acceptance: 用户于2026-08-31随 G003-R2A完成目标级验收。
 - Branch: `codex/g003-r2a`。
 - Parent: fresh `origin/main` `4d754cc9d635d097370b674633c972fb0ac199a1`。
 - Commit subject: `feat!: add multi-series categorical comparisons`。

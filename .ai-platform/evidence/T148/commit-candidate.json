@@ -1,7 +1,8 @@
 {
   "schemaVersion": 1,
   "taskId": "T148",
-  "status": "needs_review",
+  "status": "accepted",
+  "acceptedAt": "2026-08-31",
   "branch": "codex/g003-r2a",
   "expectedParent": "4d754cc9d635d097370b674633c972fb0ac199a1",
   "commitSubject": "feat!: add multi-series categorical comparisons",

@@ -1,0 +1,89 @@
+schema_version: 1
+packet_id: EP-G003-R2B-T149
+task_id: T149
+goal_id: G003-R2B
+packet_status: accepted
+mode: execute_one_task
+adapter: codex
+
+governance_inputs:
+  technical_decision: .ai-platform/docs/technology-decision-record.md#tdr-026-tellplot-20-current-release-lineage
+  authorization: explicit user approval on 2026-08-28
+  release_dossier: .ai-platform/evidence/T145/release-authorization.md#approval-1-git-handoff
+  predecessor_receipt: .ai-platform/evidence/T148/post-commit-receipt.md
+  plan: .ai-platform/evidence/G003-R2B/plan.md
+  checklist: .ai-platform/evidence/G003-R2B/checklist.md
+  analysis: .ai-platform/evidence/G003-R2B/analysis.md
+
+work_unit:
+  title: Push, PR, CI and merge handoff
+  goal: Push the exact candidate, create and validate its PR, wait for required CI, then merge without changing its tree.
+  depends_on:
+    - G003-R2A candidate 563f4ee3976ede6e5c3866d1cfef5600dbe7c34a
+    - Approved site and documentation amendment through 398585bf4de26c680eb2e57260cc4f4713974db0
+    - Explicit T149-A001 targeted recovery approval
+    - Explicit T149-A002 generation fixture clean-source recovery approval
+    - Explicit T149-A003 fresh browser contract recovery approval
+    - Explicit T149-A004 WebKit focus contract recovery approval
+    - Explicit G003-R2B authorization
+  parallel: false
+
+execution_constraints:
+  branch: codex/t149-a004-focus-restore-ordering-v2
+  expected_base: 631fbb0ab76df296a3ccaf289fe4a1f0870233da
+  expected_base_tree: 0de1d379ce4a70acda924a76ce4fc156824194d6
+  expected_commit: ca6402f50bd0396af8568954d4f1f1fd7d18352f
+  expected_tree: ec575b7c8c571bab340337a6c70eab324fa9596e
+  allowed_files:
+    - e2e/container-responsive.spec.ts
+  allowed_remote_actions:
+    - push exact branch without force
+    - create one pull request to main
+    - read checks, reviews and mergeability
+    - merge after all gates pass
+  forbidden_actions:
+    - force push
+    - admin bypass
+    - tag creation or push
+    - workflow release dispatch
+    - npm stage publish or npm publish
+    - GitHub Release
+    - production promotion
+  no_subdelegation: true
+
+validation_loop:
+  expected_signals:
+    - Fresh origin/main equals expected base before push and merge.
+    - Remote branch equals the exact candidate commit.
+    - PR head/base, files, checks, review decision and mergeability satisfy repository gates.
+    - Fresh merged main tree equals expected candidate tree.
+    - Artifact, descriptor and workflow hashes remain frozen.
+
+evidence_contract:
+  root: .ai-platform/evidence/T149
+  required_files:
+    - summary.md
+    - test-results.md
+    - review.md
+    - github-receipt.json
+
+handoff:
+  success_status: Needs_Review
+  next_gate: Independent public release authorization
+  public_release_authorized: false
+  acceptance_record: User explicitly accepted G003-R2B and T149 on 2026-08-31.
+
+execution_result:
+  recovery_head: ca6402f50bd0396af8568954d4f1f1fd7d18352f
+  recovery_tree: ec575b7c8c571bab340337a6c70eab324fa9596e
+  pull_request: https://github.com/iiwish/tellplot/pull/7
+  merge_commit: 5a26352fc16ce4173d11be0f8ad0c7b947207675
+  merged_main_tree: ec575b7c8c571bab340337a6c70eab324fa9596e
+  post_merge_main_ci: 33355542311
+  conclusion: success
+
+stop_conditions:
+  - Base, head, tree or release hashes diverge.
+  - Required CI or review is not successful.
+  - Merge requires force, bypass, conflict resolution or tree mutation.
+  - Any public release or production action is required.

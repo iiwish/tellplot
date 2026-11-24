@@ -2,7 +2,7 @@ schema_version: 1
 packet_id: EP-016-T143
 task_id: T143
 feature_id: 016-tellplot-v2-release-readiness
-packet_status: running
+packet_status: accepted
 mode: execute_one_task
 adapter: codex
 

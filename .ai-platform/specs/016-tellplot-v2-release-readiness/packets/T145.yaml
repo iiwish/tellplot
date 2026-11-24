@@ -2,7 +2,7 @@ schema_version: 1
 packet_id: EP-016-T145
 task_id: T145
 feature_id: 016-tellplot-v2-release-readiness
-packet_status: draft_pending_plan_approval
+packet_status: accepted
 mode: execute_one_task
 adapter: codex
 

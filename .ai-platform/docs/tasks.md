@@ -2,13 +2,15 @@
 
 ## Metadata
 
-- Version: 0.53.0
+- Version: 0.58.0
 - Status: Active
-- Last updated: 2026-08-28
+- Last updated: 2026-08-31
 - Scope: T101-T116、G002 系列、G004、G006 与 G007 已验收；`tellplot@1.0.0` 已完成公开发布；
   G003 产品、breaking contract、TDR-025、technical plan 与 work graph 已确认；T135-T141 与 G003 已完成
   质量矩阵、三层终审和用户验收；G003-R1 2.0 发布准备范围、TDR-026、plan 与 T142-T145 work graph
-  已确认，T142 为 `Needs_Review`，T143 为 `Running`
+  已确认，T142-T145 与 G003-R1 已完成本地门禁、加测与用户验收并处于 `Accepted`；G003-R2A已形成
+  clean-source local commit candidate；G003-R2B已通过 T149-A004完成 final PR、fresh CI、merge与 post-merge
+  main CI；用户于2026-08-31完成 G003-R2A、G003-R2B与 T146-T149目标级验收，均处于 `Accepted`
 
 ## Goal-Level Delivery
 
@@ -28,7 +30,9 @@
 | G002-R2 - 开源官网与示例中心 | Accepted | T119；真实图表首页、示例中心、文档入口和连续工作台 |
 | G002-R3 - 公共配置 API v1 | Accepted | T122；声明式配置、公共 facade 与 config/view 双文件工作台 |
 | G003 - 多序列分类比较 | Accepted | T135-T141 Accepted；完整质量矩阵、目标级 evidence 与用户验收已完成 |
-| G003-R1 - TellPlot 2.0 发布准备 | Executing | T142 Needs_Review；T143 Running；T144-T145 串行待执行 |
+| G003-R1 - TellPlot 2.0 发布准备 | Accepted | T142-T145 Accepted；本地 release readiness 与用户验收完成 |
+| G003-R2A - Remote reconciliation 与本地 candidate | Accepted | T146-T148 Accepted；clean-source候选与 commit identity已固定并完成目标级验收 |
+| G003-R2B - Push、PR、CI 与 merge handoff | Accepted | T149 Accepted；PR #7恢复合并、final tree parity、post-merge main CI与目标级验收通过 |
 | G004 - 首个稳定版 1.0 候选 | Accepted | T123；稳定合同、发布门禁与隔离源码复演 |
 | G005 - 四包公开稳定版发布 | Superseded | T130 的安全门禁由 G007 复用；四包公开目标由单包决策取代 |
 | G006 - 框架无关编辑器架构 | Accepted | T125-T129；内部四层架构、完整编辑器与质量门禁已验收 |
@@ -290,6 +294,22 @@ PR/merge、tag、workflow dispatch、npm stage/publish、GitHub Release 或 prod
 权威 scope 位于 `.ai-platform/specs/016-tellplot-v2-release-readiness/spec.md`，状态为 `Confirmed`；requirements
 checklist 已完成且 Critical / High / Medium finding 为 0。TDR-026、Technical Plan、T142-T145 Work Graph、
 execution packets 与 planning analysis 已形成并于 2026-08-28 获用户明确批准。G003/T135-T141 已完成用户
-验收；T142 已通过 TDD、focused gates 与三层终审并处于 `Needs_Review`，T143 为 `Running`，
-T144-T145 继续由串行前置阻塞。远程 Git 和 public release
-继续使用两个后续独立人工闸门。
+验收；T142-T145 已通过 TDD/recovery、integrated-source artifact freeze、fresh full release rehearsal、
+preflight fixtures、cross-artifact audit 与三层终审。用户完成四序列界面体验，额外 comparison 三浏览器
+111/111 与专属无障碍语义 3/3 通过后，于 2026-08-28 明确批准 G003-R1 目标级验收；T142-T145 与
+G003-R1 均为 `Accepted`。远程 Git 和 public release 继续使用两个后续独立人工闸门，所有 live external
+state 均为 `Not_Run_Not_Authorized`。
+
+## G003-R2 Git Handoff
+
+G003-R2A以 T146-T148完成只读 fetch、remote reconciliation、clean-source集成和本地 commit candidate；
+G003-R2B以 T149完成 exact non-force push、PR、fresh CI与 merge handoff。T149-A004 recovery head为
+`ca6402f50bd0396af8568954d4f1f1fd7d18352f`，final merge commit为
+`5a26352fc16ce4173d11be0f8ad0c7b947207675`，merged `origin/main` tree与 recovery tree均为
+`ec575b7c8c571bab340337a6c70eab324fa9596e`。Push CI `33337185651`、PR CI `33337187552`
+attempt 2与 post-merge main CI `33355542311`全部成功；目标 focus case在 current、previous与 WebKit 18.4
+七个项目中均首次通过。用户于2026-08-31明确完成 G003-R2A、G003-R2B与 T146-T149目标级验收，均为
+`Accepted`。
+
+Public release保持独立人工闸门：`v2.0.0` tag、release workflow、npm stage/publish、2FA approval、GitHub
+Release与 dist-tag均未执行。

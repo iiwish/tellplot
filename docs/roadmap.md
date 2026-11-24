@@ -78,16 +78,18 @@ TellPlot 让不同前端技术栈用简洁、稳定的 API 嵌入可编辑基础
 
 ## G003-R1 TellPlot 2.0 发布准备
 
-- Status: Executing
+- Status: Accepted
 - Goal: 把 G003 已验证的本地 `tellplot@2.0.0` candidate 收敛为 exact current-release contract、隔离 clean
   source、可复现 final artifact、fresh full release rehearsal 与人工发布授权材料。
 - Included scope: 2.0 structured release descriptor、`v2.0.0` fail-closed workflow definition、T131 历史
   immutability、双语 README lineage 整合、两次 byte-identical tarball、完整本地质量矩阵和三层终审。
 - Boundary: 不执行远程 Git、stage/commit/push/PR/merge、tag、workflow dispatch、npm stage/publish、GitHub
   Release、dist-tag 或生产变更；不改变 G003 public API/schema、dependency、lockfile 或图表行为。
-- Current execution: 用户已确认目标范围、验收 G003/T135-T141，并于 2026-08-28 明确批准 TDR-026、
-  Technical Plan 与 T142-T145 Work Graph。T142 已通过 focused gates 与三层终审并处于
-  `Needs_Review`；T143 为 `Running`，T144-T145 按串行前置推进。
+- Outcome: 用户已确认目标范围、验收 G003/T135-T141，并于 2026-08-28 明确批准 TDR-026、
+  Technical Plan 与 T142-T145 Work Graph。T142-T145 已完成 exact current-release contract、integrated clean
+  source、frozen artifact、fresh full matrix、preflight fixtures、授权材料与三层终审；用户完成界面体验且
+  额外 comparison 三浏览器 111/111、专属无障碍语义 3/3 通过后明确完成目标级验收。远程 Git 与 public
+  release 仍需两个后续独立明确授权。
 
 ## G004 首个稳定版 1.0 候选
 

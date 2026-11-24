@@ -14,14 +14,22 @@
   的真实 G2/export review 形成的 TDR-025-A01 / T140 amendment 已由用户于 2026-08-27 明确批准；T140 A008/A009
   定向恢复与 fresh evidence 已通过三层终审。T141-A003 format hygiene 与 candidate rehearsal amendment 已获批准；
   200x2 performance、50x4 responsive、current/previous browser、package/framework/security、可复现 candidate 和
-  目标级 evidence 均已收口。dependency、远程 Git、
-  stage/commit/push/PR、publish、tag、release 与 production promotion 仍需独立明确批准。
+  目标级 evidence 均已收口。dependency与 public release仍需独立明确批准。
 - G003-R1 TellPlot 2.0 发布准备范围已由用户于 2026-08-28 确认；feature
   `.ai-platform/specs/016-tellplot-v2-release-readiness/` 的 requirements checklist 已完成，TDR-026、Technical
   Plan、T142-T145 Work Graph、packets 与 planning analysis 已于同日获用户明确批准。G003/T135-T141
-  已完成验收；T142 已通过 focused gates 与三层终审并处于 `Needs_Review`，T143 为
-  `Running`，T144-T145 按串行前置推进。本目标只建设本地 current-release contract、
-  integrated-source artifact、fresh rehearsal 与授权材料，不执行远程 Git、tag、stage、publish 或 release。
+  已完成验收；T142-T145 已完成 focused contract、integrated-source artifact freeze、fresh full matrix、
+  preflight fixtures、授权材料与三层终审；用户完成界面体验且额外 comparison 三浏览器 111/111、专属
+  无障碍语义 3/3 通过后，T142-T145 与 G003-R1 已于 2026-08-28 完成目标级验收并处于 `Accepted`。本目标
+  范围为本地 current-release contract、integrated-source artifact、fresh rehearsal 与授权材料；Git handoff由
+  G003-R2完成，public release仍需独立明确授权。
+- G003-R2A / T146-T148已完成只读 fetch、remote reconciliation、clean-source集成和本地 commit candidate；
+  G003-R2B / T149已通过 T149-A004完成 final push、PR #7、fresh CI、merge与 post-merge main CI。Final merge
+  commit为 `5a26352fc16ce4173d11be0f8ad0c7b947207675`，remote `main` tree与 recovery candidate tree均为
+  `ec575b7c8c571bab340337a6c70eab324fa9596e`。目标 focus case在 current、previous与 WebKit 18.4七个
+  项目中均首次通过。用户于2026-08-31明确完成 G003-R2A、G003-R2B与 T146-T149目标级验收，均处于
+  `Accepted`。`v2.0.0` tag、release workflow、npm stage/publish与 GitHub Release仍未授权且未执行；Vercel按
+  既有 main Production source合同自动部署 final merge commit并成功，未执行手动 promotion。
 - 当前仓库以 `tellplot` 作为唯一公共包；内部 `@tellplot/core`、`@tellplot/editor`、`@tellplot/react`、
   `@tellplot/vue` 均为 private workspace layers。playground、单元/组件/E2E/兼容性测试和单包发布 evidence
   共同验证公共入口；npm Registry 不保留 scoped 可安装版本，发布使用 stage-only Trusted Publisher、人类

@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T149",
+  "goalId": "G003-R2B",
+  "status": "Accepted",
+  "acceptedAt": "2026-08-31",
+  "primaryPullRequest": {
+    "number": 5,
+    "url": "https://github.com/iiwish/tellplot/pull/5",
+    "state": "MERGED",
+    "mergeCommit": "7fdc2dd19df225778a2e38223fbb71702308376d"
+  },
+  "recoveryPullRequest": {
+    "number": 7,
+    "url": "https://github.com/iiwish/tellplot/pull/7",
+    "state": "MERGED",
+    "baseRef": "main",
+    "baseCommit": "631fbb0ab76df296a3ccaf289fe4a1f0870233da",
+    "headRef": "codex/t149-a004-focus-restore-ordering-v2",
+    "headCommit": "ca6402f50bd0396af8568954d4f1f1fd7d18352f",
+    "mergedAt": "2026-08-31T03:58:44Z",
+    "mergeCommit": "5a26352fc16ce4173d11be0f8ad0c7b947207675",
+    "mergeParents": [
+      "631fbb0ab76df296a3ccaf289fe4a1f0870233da",
+      "ca6402f50bd0396af8568954d4f1f1fd7d18352f"
+    ],
+    "candidateTree": "ec575b7c8c571bab340337a6c70eab324fa9596e",
+    "mergedMainTree": "ec575b7c8c571bab340337a6c70eab324fa9596e",
+    "treeParity": true,
+    "blockingReviews": 0
+  },
+  "ci": {
+    "pushRun": {
+      "id": 33337185651,
+      "attempt": 1,
+      "event": "push",
+      "headCommit": "ca6402f50bd0396af8568954d4f1f1fd7d18352f",
+      "conclusion": "success"
+    },
+    "pullRequestRun": {
+      "id": 33337187552,
+      "attempt": 2,
+      "event": "pull_request",
+      "headCommit": "ca6402f50bd0396af8568954d4f1f1fd7d18352f",
+      "conclusion": "success"
+    },
+    "postMergeMainRun": {
+      "id": 33355542311,
+      "attempt": 1,
+      "event": "push",
+      "headCommit": "5a26352fc16ce4173d11be0f8ad0c7b947207675",
+      "conclusion": "success",
+      "requiredSignals": {
+        "node22Quality": "success",
+        "node24Quality": "success",
+        "ubuntuLifecycle": "success",
+        "windowsLifecycle": "success",
+        "browserAndPackageRuntime": "success"
+      },
+      "targetFocusCase": {
+        "currentChromium": "first_attempt_pass",
+        "currentFirefox": "first_attempt_pass",
+        "currentWebKit": "first_attempt_pass",
+        "previousChromium": "first_attempt_pass",
+        "previousFirefox": "first_attempt_pass",
+        "previousWebKit": "first_attempt_pass",
+        "previousMajorWebKit18_4": "first_attempt_pass"
+      }
+    }
+  },
+  "frozenIdentity": {
+    "artifactBytes": 597508,
+    "artifactFiles": 41,
+    "artifactSha256": "44177ce56c1839748ee1558aba8e6e5660dc882cb7387193ff28f585bc263fca",
+    "descriptorSha256": "729bf4a1e67d8249d1146ebf5e961f0376f059ff8aa14750127c99c565570182",
+    "workflowSha256": "d85da954fee1e5696ddfd6bd678f68ead50f2d4d815ecda45ca9e9d2ea53ac63",
+    "manifestSha256": "031e164fa5530c459760afc7826a19d920c707f7f19f7697034813b107ee39a6"
+  },
+  "publicRelease": {
+    "authorized": false,
+    "tagCreated": false,
+    "releaseWorkflowDispatched": false,
+    "npmPublished": false,
+    "githubReleaseCreated": false,
+    "npmLatest": "1.0.0",
+    "manualProductionPromotion": false,
+    "gitTriggeredProductionDeployment": {
+      "deploymentId": 6174786787,
+      "environment": "Production",
+      "sourceCommit": "5a26352fc16ce4173d11be0f8ad0c7b947207675",
+      "state": "success",
+      "url": "https://tellplot-ounxgkzcn-iiwishs-projects.vercel.app"
+    }
+  }
+}

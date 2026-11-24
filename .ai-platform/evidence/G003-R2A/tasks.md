@@ -3,9 +3,10 @@
 ## Metadata
 
 - Goal ID: `G003-R2A`
-- Status: Confirmed
-- Last updated: 2026-08-28
-- Approval: 用户已明确批准本 scope；TDR-026 与 T145 Approval 1 已定义执行顺序和停止条件。
+- Status: Accepted
+- Last updated: 2026-08-31
+- Approval: 用户已明确批准本 scope；TDR-026 与 T145 Approval 1 已定义执行顺序和停止条件；用户于
+  2026-08-31明确完成 G003-R2A目标级验收。
 
 ## Graph
 
@@ -14,14 +15,14 @@ G003-R1 Accepted
   -> T146 fresh remote reconciliation
   -> T147 clean-source integration
   -> T148 local commit candidate
-  -> G003-R2A Needs_Review
+  -> G003-R2A Accepted
 ```
 
 所有任务串行；不创建子任务或并行执行。
 
 ## T146 - Fresh Remote Reconciliation
 
-- Status: Needs_Review
+- Status: Accepted
 - Priority: P0
 - Depends on: G003-R1 Accepted；用户明确 G003-R2A 授权
 - Blocks: T147-T148
@@ -37,7 +38,7 @@ G003-R1 Accepted
 
 ## T147 - Clean-Source Integration
 
-- Status: Needs_Review
+- Status: Accepted
 - Priority: P0
 - Depends on: T146 Needs_Review 且 remote无漂移
 - Blocks: T148
@@ -53,7 +54,7 @@ G003-R1 Accepted
 
 ## T148 - Local Commit Candidate
 
-- Status: Needs_Review
+- Status: Accepted
 - Priority: P0
 - Depends on: T147 Needs_Review
 - Blocks: 后续单独授权的 push/PR/merge 阶段
@@ -69,6 +70,8 @@ G003-R1 Accepted
 
 ## Goal Gate
 
-- Status: Needs_Review
-- Result: T146-T148全部完成本地验证和三视角 review；本地 commit candidate待用户目标级验收。
+- Status: Accepted
+- Result: T146-T148全部完成本地验证和三视角 review；用户于2026-08-31明确完成 G003-R2A目标级验收。
+- Acceptance evidence: remote reconciliation无漂移；clean-source manifest、artifact、descriptor与workflow
+  identities一致；本地 commit candidate与后续 remote handoff receipts可追溯。
 - Still not authorized: push、PR、merge、tag、workflow dispatch、npm/GitHub public release、production promotion。
