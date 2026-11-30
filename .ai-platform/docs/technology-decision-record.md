@@ -565,14 +565,14 @@ ref `origin/main` 两个 README commits；G003-R1 未获得 remote freshness、G
 
 ## TDR-027 G009 在线工具第一阶段技术决策
 
-- Status: Confirmed（用户于 2026-11-30 明确批准 A 至 H、J 与 K；I 待决，见下文）
+- Status: Confirmed（用户于 2026-11-30 明确批准 A 至 K）
 - Scope: G009 / `.ai-platform/specs/017-online-tool-phase-1/`（`spec.md`、`plan.md`、`tasks.md` 均为 Confirmed）
 - Amends: TDR-024 的 CSP `connect-src 'self'`——网站静态托管不变、不引入 Serverless Function 或数据库，但
   `connect-src` 增加独立于网站的接收端源 `https://api.tellplot.com`；该修订随 A1 一并获批（2026-11-30）。
 - Dependency default: 不新增仓库依赖。唯一可能的依赖例外是 G 中的 `@antv/g` 直接依赖，仍须单独批准。
 - Decision summary（2026-11-30）：A1 Cloudflare Worker + D1；B IndexedDB；C `.tellplot`；D “告知 + 可关闭”；
   E 同步构造 `ClipboardItem` 加降级面板；F 不阻塞的探索任务 T166；G1 引擎修正 T154；H 不改引擎版本号；
-  I 待决（唯一待决事项）；J 自批次 A 上线日起算。另：数值解析按 spec R2 放宽（见 K）。
+  I 轻量门禁扩展到 `apps/collector` 并附强制安全测试；J 自批次 A 上线日起算。另：数值解析按 spec R2 放宽（见 K）。
 
 ### Context
 
@@ -723,15 +723,10 @@ PNG 导出的 `pixelRatio` 大于屏幕 `devicePixelRatio` 时，输出是放大
 
 - 现状：`constitution.md` 的轻量门禁只覆盖 `apps/playground`；`apps/collector` 既不在轻量门禁范围，也不属于
   引擎完整门禁的对象。
-- Status: 待决（G009 唯一待决事项；2026-11-30 未作决定）。
-- 待决提议：修订章程，把轻量门禁扩展到 `apps/collector`，并追加强制项：闭合 schema 与白名单拒绝测试、
-  请求体大小与来源限制测试、“写入记录不含 IP/UA/自由文本”测试、迁移与查询在样本数据上的测试。属于章程变更，
-  需所有者单独批准；本 TDR 不修改 `constitution.md`。
-- 决定前的执行口径：章程轻量门禁只覆盖 `apps/playground`，因此 `apps/collector` 按章程现行默认要求执行——TDD、
-  失败与拒绝路径测试、P-010 证据（含逐任务 evidence）、目标完成前的 spec compliance / 代码质量 / QA review
-  三层终审、Security And Privacy，以及上述强制安全测试。默认要求中以浏览器或公共包为对象的条目（真实浏览器
-  流程、上一版浏览器矩阵、ESM/CJS、framework 适配、性能与可访问性）对不发布、不在浏览器运行的 Worker 不适用；
-  这是对条文适用对象的解读，所有者可以另行指定。
+- Decision: 用户于 2026-11-30 批准修订章程（0.7.0），把轻量门禁扩展到 `apps/collector`，并追加强制项：
+  闭合 schema 与白名单拒绝测试、请求体大小与来源限制测试、“写入记录不含 IP/U
+  A/自由文本”测试、迁移与查询在样本数据上的测试。不运行浏览器 E2E，不要求三层终审与逐任务 evidence；
+  Security And Privacy 要求不放宽。
 
 ### J. SC-010 统计起点
 
@@ -779,6 +774,6 @@ production promotion仍需独立审批，并运行对应兼容性、许可证和
 TDR-027（G009 在线工具第一阶段）于 2026-11-24 起草，用户于 2026-11-30 明确批准并标记为 `Confirmed`：A1
 Cloudflare Worker + D1（随之批准对 TDR-024 的 CSP 修订）、B、C、D“告知 + 可关闭”、E、F、G1（批准 T154 修改
 引擎层）、H、J（自批次 A 上线日起算）与 K（数值解析放宽）；G009 spec、plan 与 T150-T166 work graph 同日
-`Confirmed`，可按 `.ai-platform/specs/017-online-tool-phase-1/` 执行。TDR-027-I（是否修订章程把轻量门禁扩展到
-`apps/collector`）仍待决，决定前 `apps/collector` 按章程现行默认要求执行。以下仍需独立批准或由所有者亲自执行：
-`@antv/g` 直接依赖、章程修订、各批次合入 `main`、创建 D1/Worker、绑定子域名、配置 Vercel 环境变量与生产冒烟。
+`Confirmed`，可按 `.ai-platform/specs/017-online-tool-phase-1/` 执行。TDR-027-I 已决定：轻量门禁扩展到
+`apps/collector`（章程 0.7.0）。以下仍需独立批准或由所有者亲自执行：
+`@antv/g` 直接依赖、各批次合入 `main`、创建 D1/Worker、绑定子域名、配置 Vercel 环境变量与生产冒烟。

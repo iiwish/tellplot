@@ -10,7 +10,7 @@
 - Inputs: `spec.md`（Confirmed）、TDR-027（Confirmed）、`product-design.md` 2.0.0、`constitution.md` 0.6.0
 - Approval: 用户于 2026-11-30 明确批准本计划及 TDR-027 的决定（接收端 Cloudflare Worker + D1 与 TDR-024 CSP
   修订、“告知 + 可关闭”、T154 引擎修正、SC-010 自批次 A 上线日起算、隐私与保留期取值、R2 数值解析放宽）。
-  可按本计划与 `tasks.md` 执行；`@antv/g` 直接依赖、`apps/collector` 门禁的章程修订、合入 `main` 与远程
+  可按本计划与 `tasks.md` 执行；`@antv/g` 直接依赖、合入 `main` 与远程
   基础设施操作仍需单独授权
 
 ## Code Facts Verified
@@ -253,15 +253,10 @@ e2e/
 - 引擎任务 T154（完整门禁）：`pnpm format:check`、`pnpm lint`、`pnpm typecheck`、`pnpm test:coverage`、
   `pnpm build`、`pnpm test:package`、`pnpm test:framework-matrix`、`pnpm test:e2e`、`pnpm test:a11y`、
   `pnpm test:performance`、`pnpm test:browser-previous`、`git diff --check`，以及三层终审与任务 evidence。
-- 接收端（`apps/collector`，T157 与 T164 的接收端部分）：是否把轻量门禁扩展到 `apps/collector` 需要修订章程，
-  这是 G009 唯一的待决事项（TDR-027-I）。在所有者决定之前按章程现行默认要求执行。章程的轻量门禁只覆盖
-  `apps/playground`，`apps/collector` 不在其内，因此适用 Testing And Quality 与 Git And Review Policy 的
-  默认要求：TDD；覆盖失败与拒绝路径的测试；P-010 的证据要求（含逐任务 evidence）；目标完成前的 spec
-  compliance、代码质量与 QA review（三层终审）；Security And Privacy（日志与记录不含金额、标签或来源明细）。
-  另执行 `pnpm format:check`、`pnpm lint`、`pnpm typecheck`、`pnpm test:unit` 与 `git diff --check`。默认要求中
-  针对浏览器与公共包的条目（真实浏览器流程、上一版浏览器矩阵、ESM/CJS、framework 适配、性能与可访问性）
-  以浏览器或公共包为对象，接收端是不发布、不在浏览器运行的 Worker，按其适用对象不适用；若所有者认为应适用，
-  按所有者意见执行。章程若修订，以修订后的条文为准。
+- 接收端（`apps/collector`，T157 与 T164 的接收端部分）：用户于 2026-11-30 批准适用轻量门禁（章程 0.7.0，
+  TDR-027-I）。执行 `pnpm format:check`、`pnpm lint`、`pnpm typecheck`、`pnpm test:unit` 与 `git diff --check`；
+  不运行浏览器 E2E、不要求三层终审与逐任务 evidence；强制安全测试为闭合 schema 与白名单拒绝测试、请求体大小与来源限制测试、“写入记录不
+  含 IP/UA/自由文本”测试、迁移与查询在样本数据上的测试。Security And Privacy 要求不放宽。
 - 接收端无论门禁如何决定都必须具备的安全测试：闭合 schema 与白名单拒绝、请求体大小与来源限制、写入记录
   不含 IP/UA/自由文本、迁移与 SC 查询在样本数据上的结果。
 
@@ -287,7 +282,7 @@ e2e/
 - P-005：对账与导入有不变量测试；导入失败不产生部分图表。满足。
 - P-006：PNG 修正保持 G2 渲染所有权，不建设第二套渲染。满足（TDR-027-G 选 G1）。
 - Dependency Policy：不新增依赖；唯一可能的例外 `@antv/g` 直接依赖保留为单独审批闸门。
-- 在线工具层轻量门禁：只覆盖 `apps/playground`；T154 适用引擎完整门禁；`apps/collector` 在章程修订前按现行
-  默认要求执行，本计划不修改 `constitution.md`。
+- 在线工具层轻量门禁：覆盖 `apps/playground` 与 `apps/collector`（章程 0.7.0，后者附强制安全测试）；T154
+  适用引擎完整门禁。
 - 数值解析放宽：横线零是显示为横线的零而非缺失值，真正的空单元格仍拒绝，与 SSOT“缺失值不当作零”一致；
   单位换算为十进制精确移位，不影响财务合计校验（P-005）；不新增引擎公共 API。

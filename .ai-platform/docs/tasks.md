@@ -40,7 +40,7 @@
 | G005 - 四包公开稳定版发布 | Superseded | T130 的安全门禁由 G007 复用；四包公开目标由单包决策取代 |
 | G006 - 框架无关编辑器架构 | Accepted | T125-T129；内部四层架构、完整编辑器与质量门禁已验收 |
 | G007 - 单包分发与公开发布 | Accepted | T131；`tellplot@1.0.0` 已发布，内部 core/editor/React/Vue layers 保持 private |
-| G009 - 在线工具第一阶段 | Confirmed，待执行（批次 A） | T150-T166；spec/plan/tasks 位于 `017-online-tool-phase-1`，TDR-027 Confirmed（2026-11-30）；唯一待决为 `apps/collector` 门禁的章程修订 |
+| G009 - 在线工具第一阶段 | Confirmed，待执行（批次 A） | T150-T166；spec/plan/tasks 位于 `017-online-tool-phase-1`，TDR-027 Confirmed（2026-11-30）；`apps/collector` 适用轻量门禁（章程 0.7.0） |
 
 ## T001 - 确认产品设计与项目章程
 
@@ -327,8 +327,8 @@ Release与 dist-tag均未执行。
 `SUPPORT.md` 所列 GitHub 渠道）；数值解析按 spec R2 放宽（横线零、百分数、`万`/`亿` 等数量单位）。
 
 权威任务定义位于 feature `tasks.md`。`apps/playground` 任务适用 CD-014 轻量门禁，不生成逐任务 packet、checklist
-或 evidence；T154 触及 `packages/editor`，适用引擎完整门禁；`apps/collector`（T157、T164 接收端部分）在章程修订
-前按章程现行默认要求执行。唯一待决事项为是否修订章程把轻量门禁扩展到 `apps/collector`（TDR-027-I）。仍需单独
+或 evidence；T154 触及 `packages/editor`，适用引擎完整门禁；`apps/collector`（T157、T164 接收端部分）适用
+轻量门禁并附强制安全测试（章程 0.7.0，TDR-027-I）。仍需单独
 授权或由所有者亲自执行：`@antv/g` 直接依赖、每个批次合入 `main`、创建 D1/Worker、绑定子域名、配置 Vercel
 环境变量与生产冒烟。
 
@@ -341,7 +341,7 @@ Release与 dist-tag均未执行。
 | T154 - [引擎] PNG 真实倍率离屏渲染 | A | Ready | 无（G1 已批准；`@antv/g` 依赖另需批准） | 完整 |
 | T155 - 高清导出与复制图片 | A | Pending | T153、T154 | 轻量 |
 | T156 - 匿名度量客户端与隐私说明 | A | Ready | 无 | 轻量 |
-| T157 - 度量接收端（事件端点） | A | Ready | 无 | 章程现行默认要求（TDR-027-I 待决） |
+| T157 - 度量接收端（事件端点） | A | Ready | 无 | 轻量 + 强制安全测试 |
 | T158 - 批次 A 上线 | A | Pending | T153、T155、T156、T157；所有者外部操作 | 远程闸门 |
 | T159 - 图表文件与库记录 schema | B | Pending | T158 | 轻量 |
 | T160 - 本地存储与自动保存 | B | Pending | T159 | 轻量 |

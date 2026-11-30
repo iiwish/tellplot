@@ -7,8 +7,7 @@
   `tellplot@2.0.0` 永久为 MIT；`FSL-1.1-MIT` 从 2.0.0 之后的版本生效。2.0.0 之后的版本暂停 npm 公开发布，
   源码继续在 GitHub 公开。G009 在线工具第一阶段范围已确认；technical plan、TDR-027 与 T150-T166 work
   graph 已于 2026-11-30 获用户批准，可按 `.ai-platform/specs/017-online-tool-phase-1/` 执行（从批次 A 开始）。
-  唯一待决事项为是否修订章程把轻量门禁扩展到 `apps/collector`，决定前 `apps/collector` 按章程现行默认要求
-  执行；`@antv/g` 直接依赖、各批次合入 `main` 与远程基础设施操作仍需单独授权。
+  `apps/collector` 同样适用轻量门禁并附强制安全测试（章程 0.7.0）；`@antv/g` 直接依赖、各批次合入 `main` 与远程基础设施操作仍需单独授权。
 - 当前阶段：T101-T116、G002 / T117、G002-R1 / T118、G002-R2 / T119、G002-R3 / T122、
   G004 / T123、G006 / T125-T129 与 G007 / T131 均已验收；`tellplot@1.0.0` 已发布到 npm 和 GitHub。
 - G008 / T132-T134 已完成并处于 `Needs_Review`；官网由 Vercel 从 clean Git source 部署到
@@ -75,7 +74,7 @@
 - 禁止 `any`、`@ts-ignore`、`@ts-expect-error`，除非批准的技术决策记录明确说明原因。
 - 公共 API 必须有明确类型和文档。
 - 所有财务聚合、顺序和层级变更必须有不变量测试。
-- 在线工具层（`apps/playground`）验证阶段采用轻量门禁：只要求 lint、typecheck、单元测试和 Chromium 主流程
+- 在线工具层（`apps/playground` 及其接收端 `apps/collector`）验证阶段采用轻量门禁：只要求 lint、typecheck、单元测试和 Chromium 主流程
   E2E，不要求三层终审、上一版浏览器矩阵和逐任务 evidence；触及 `packages/*` 的变更继续适用引擎完整质量
   要求。边界以 `constitution.md` 为准。
 - 不得使用猜测图形边界的方式代替 G2 提供的事件目标、比例尺或场景图能力。

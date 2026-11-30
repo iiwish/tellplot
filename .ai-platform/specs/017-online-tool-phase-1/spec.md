@@ -11,11 +11,11 @@
   FR-019 至 FR-022、NFR-005、NFR-009、NFR-010、SC-009 至 SC-012 与 CD-012 至 CD-015
 - Related: `plan.md`、`tasks.md`、`technology-decision-record.md` 中的 TDR-027（Confirmed）
 - Gate: `apps/playground` 适用 CD-014 轻量门禁；触及 `packages/*` 的任务适用引擎完整门禁；`apps/collector`
-  暂按章程现行默认要求执行（见 `plan.md` Quality Gates）
+  适用轻量门禁并附强制安全测试（章程 0.7.0，见 `plan.md` Quality Gates）
 - Approval: 用户（仓库唯一所有者）于 2026-11-30 明确批准本文件、`plan.md`、`tasks.md` 与 TDR-027，并决定：
   接收端采用 Cloudflare Worker + D1（随之批准 TDR-024 的 CSP 修订）；度量采用“告知 + 可关闭”；批准 T154
   修改引擎层；SC-010 的 8 周窗口自批次 A 上线日起算；隐私与保留期采用本规格所列取值；数值解析放宽为 R2 的
-  规则。仍保留的闸门：`@antv/g` 直接依赖、`apps/collector` 门禁的章程修订（唯一待决事项）、各批次合入
+  规则。仍保留的闸门：`@antv/g` 直接依赖、各批次合入
   `main` 与远程基础设施操作均需单独授权
 
 ## Objective
@@ -314,8 +314,7 @@ R2 分两层：单元格层（`parseNumberText`，只看一个单元格的文本
 构造 `ClipboardItem` 并提供降级面板（E）；SVG 转形状为不阻塞的探索任务（F）；PNG 高倍率走引擎修正 T154（G）；
 G009 期间不改引擎版本号（H）；SC-010 自批次 A 上线日起算（J）；数值解析按 R2 放宽。
 
-唯一待决事项：是否修订章程，把轻量门禁扩展到 `apps/collector`（TDR-027-I）。决定前 `apps/collector` 按
-章程现行默认要求执行（见 `plan.md` Quality Gates），本规格不修改 `constitution.md`。
+无待决事项。用户于 2026-11-30 批准把轻量门禁扩展到 `apps/collector`（TDR-027-I，章程 0.7.0）。
 
 仍保留的闸门（不是待决事项，而是每次需单独授权的动作）：`@antv/g` 直接依赖；每个批次合入 `main`；所有者
 亲自执行的远程基础设施操作（创建 D1 与 Worker、绑定子域名、配置 Vercel 环境变量、生产冒烟与数据清理）。

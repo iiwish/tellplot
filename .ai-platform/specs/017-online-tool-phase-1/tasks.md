@@ -11,10 +11,9 @@
   TDR-027 各子项）。T150、T154、T156、T157 与 T166 为 `Ready`，其余任务为 `Pending`，在依赖完成后进入 `Ready`；上线任务
   （T158、T162、T165）每次仍需单独的合入 `main` 授权，T158 另需所有者完成远程基础设施操作
 - Gate: `apps/playground` 轻量门禁任务不生成逐任务 packet、checklist 或 evidence 模板（CD-014）；T154 适用
-  引擎完整门禁，其 packet 与 evidence 在执行时生成；`apps/collector` 部分在章程修订前按章程现行默认要求执行
-  （见 `plan.md` Quality Gates），其 evidence 在执行时生成
-- Open: 唯一待决事项为是否修订章程把轻量门禁扩展到 `apps/collector`（TDR-027-I）；`@antv/g` 直接依赖为
-  单独审批闸门
+  引擎完整门禁，其 packet 与 evidence 在执行时生成；`apps/collector` 部分适用轻量门禁并附强制安全测试
+  （章程 0.7.0，见 `plan.md` Quality Gates）
+- Open: 无待决事项；`@antv/g` 直接依赖为单独审批闸门
 
 ## Work Graph
 
@@ -162,8 +161,7 @@ T150-T152、T154、T156、T157 之间没有文件交叠，可以并行；T153 �
 ### T157 - 度量接收端（事件端点）
 
 - Status: Ready
-- Gate: 章程修订前按章程现行默认要求执行（TDD、逐任务 evidence、三层终审，详见 `plan.md` Quality Gates），
-  并包含强制安全测试；若所有者批准把轻量门禁扩展到 `apps/collector`，以修订后的章程为准
+- Gate: 轻量门禁（章程 0.7.0，TDR-027-I），并包含强制安全测试，详见 `plan.md` Quality Gates
 - Size: 小到中
 - Depends on: TDR-027-A 已于 2026-11-30 获批
 - Goal: 按 TDR-027-A 实现事件接收端：闭合 schema 校验、白名单、大小上限、来源限制、服务端写入日期与 ISO 周、
@@ -249,7 +247,7 @@ T150-T152、T154、T156、T157 之间没有文件交叠，可以并行；T153 �
 ### T164 - 专业版入口与邮箱端点
 
 - Status: Pending
-- Gate: 轻量；接收端部分同 T157（章程修订前按现行默认要求）
+- Gate: 轻量；接收端部分同 T157
 - Size: 小
 - Depends on: T158；付费能力文案由本任务起草，所有者在批次 C 上线（T165）前过目确认
 - Goal: 工作台与首页的专业版入口和说明；同意勾选后提交邮箱；接收端增加邮箱端点（格式校验、去重、蜜罐字段、
