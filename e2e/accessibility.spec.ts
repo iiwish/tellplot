@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
-import { activateInspectorPanel, activateOutlinePanel } from './editorPanels';
+import { activateInspectorPanel, activateOutlinePanel, showUsageGuide } from './editorPanels';
 
 const EDITOR = '[data-tellplot="editor"]';
 const COMMAND_FEEDBACK = '.tp-command-feedback';
@@ -95,7 +95,7 @@ test('export menu supports roving keyboard focus and returns focus on Escape', a
   await expect(trigger).toBeFocused();
 });
 
-test('desktop usage code and right panel rail are visible by default', async ({ page }) => {
+test('desktop usage code opens beside the chart with the right panel rail', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
@@ -109,6 +109,7 @@ test('desktop usage code and right panel rail are visible by default', async ({ 
   await openEditor(page);
 
   const trigger = page.getByRole('button', { name: '隐藏使用代码' });
+  await showUsageGuide(page);
   const guide = page.getByRole('complementary', { name: '在项目中使用 TellPlot' });
   const chart = page.getByTestId('tellplot-chart-stage');
   const editorRail = page.getByRole('complementary', { name: '结构大纲 / 检查器' });
@@ -391,6 +392,7 @@ test('comparison Workbench exposes source-ordered Inspector and complete narrati
     },
     height: '100%',
   };
+  await showUsageGuide(page);
   const configInput = page.getByRole('textbox', { name: 'TellPlot 图表配置' });
   await configInput.fill(JSON.stringify(comparisonConfig, null, 2));
   await expect(page.getByRole('status', { name: '图表配置状态' })).toContainText('已同步');
@@ -412,7 +414,10 @@ test('comparison Workbench exposes source-ordered Inspector and complete narrati
       }),
     ),
   });
-  await expect(page.getByRole('status', { name: '文件状态' })).toContainText('VIEW_IMPORTED');
+  await expect(page.getByRole('status', { name: '文件状态' })).toHaveAttribute(
+    'data-status',
+    'VIEW_IMPORTED',
+  );
 
   const tree = page.getByRole('tree', { name: 'Structure outline' });
   await expect(tree.getByRole('treeitem')).toHaveCount(4);
@@ -461,7 +466,10 @@ test('comparison Workbench exposes source-ordered Inspector and complete narrati
   };
   await page.getByRole('button', { name: 'Inspector backdrop' }).click();
   await configInput.fill(JSON.stringify(emptyConfig, null, 2));
-  await expect(page.getByRole('status', { name: '文件状态' })).toContainText('CONFIG_APPLIED');
+  await expect(page.getByRole('status', { name: '文件状态' })).toHaveAttribute(
+    'data-status',
+    'CONFIG_APPLIED',
+  );
   summary = page.getByRole('region', { name: 'Chart summary' });
   await expect(summary.locator('[data-summary-kind="intro"]')).toContainText(
     '0 visible clusters and 2 series',

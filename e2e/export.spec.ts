@@ -15,8 +15,14 @@ async function openEditor(page: Page, mobile = false): Promise<void> {
   await expect(page.getByTestId('tellplot-chart').locator('canvas').first()).toBeVisible();
 }
 
-async function chooseExport(page: Page, name: 'SVG 图像' | 'PNG 图像' | 'ViewSpec JSON') {
-  await page.getByRole('button', { name: '导出' }).click();
+async function chooseExport(
+  page: Page,
+  name: 'SVG 图像' | 'PNG 图像' | 'ViewSpec JSON',
+  openMenu = true,
+) {
+  if (openMenu) {
+    await page.getByRole('button', { name: '导出' }).click();
+  }
   const item = page.getByRole('menuitem', { name });
   await expect(item).toBeVisible();
   const downloadPromise = page.waitForEvent('download');
@@ -48,7 +54,10 @@ test('ViewSpec JSON export and import preserve the current controlled view', asy
   await expect(page.getByText('注释已保存')).toBeVisible();
 
   const download = await chooseExport(page, 'ViewSpec JSON');
-  await expect(page.getByRole('status', { name: '文件状态' })).toContainText('JSON_EXPORTED');
+  await expect(page.getByRole('status', { name: '文件状态' })).toHaveAttribute(
+    'data-status',
+    'JSON_EXPORTED',
+  );
   expect(download.suggestedFilename()).toBe('2026-h1-operating-profit-bridge-view.json');
   const json = (await readDownload(download)).toString('utf8');
   expect(json).toContain('"schemaVersion":"1.0.0"');
@@ -69,7 +78,10 @@ test('ViewSpec JSON export and import preserve the current controlled view', asy
     mimeType: 'application/json',
     buffer: Buffer.from(json),
   });
-  await expect(page.getByRole('status', { name: '文件状态' })).toContainText('VIEW_IMPORTED');
+  await expect(page.getByRole('status', { name: '文件状态' })).toHaveAttribute(
+    'data-status',
+    'VIEW_IMPORTED',
+  );
   await expect(page.locator(EDITOR)).toHaveAttribute('data-view-revision', '2');
   const order = await page
     .getByRole('tree', { name: '结构大纲' })
@@ -144,7 +156,10 @@ test('SVG export renders imported highlight and muted emphasis through the share
     mimeType: 'application/json',
     buffer: Buffer.from(emphasized),
   });
-  await expect(page.getByRole('status', { name: '文件状态' })).toContainText('VIEW_IMPORTED');
+  await expect(page.getByRole('status', { name: '文件状态' })).toHaveAttribute(
+    'data-status',
+    'VIEW_IMPORTED',
+  );
   await page.evaluate(
     () =>
       new Promise<void>(resolve =>
@@ -191,8 +206,11 @@ test('PNG export is a nonempty double-density image and revokes its object URL',
   const plotBox = await page.getByTestId('tellplot-chart').boundingBox();
   expect(plotBox).not.toBeNull();
   const download = await chooseExport(page, 'PNG 图像');
-  await expect(page.getByRole('status', { name: '文件状态' })).toContainText('PNG_EXPORTED');
-  expect(download.suggestedFilename()).toBe('2026-h1-operating-profit-bridge.png');
+  await expect(page.getByRole('status', { name: '文件状态' })).toHaveAttribute(
+    'data-status',
+    'PNG_EXPORTED',
+  );
+  expect(download.suggestedFilename()).toBe('经营变动瀑布图.png');
   const png = await readDownload(download);
   expect(png.subarray(1, 4).toString('ascii')).toBe('PNG');
 
@@ -288,89 +306,69 @@ test('PNG export renders natively at 3x when the screen devicePixelRatio is 1', 
   const plotBox = await page.getByTestId('tellplot-chart').boundingBox();
   expect(plotBox).not.toBeNull();
 
-  // The workbench menu fixes PNG at 2x, so the public handle is reached through the React ref.
-  const exported = await page.evaluate(async () => {
-    const isRecord = (value: unknown): value is Record<string, unknown> =>
-      typeof value === 'object' && value !== null;
-    const findExportImage = (): ((options: unknown) => Promise<unknown>) | undefined => {
-      let node: Element | null = document.querySelector('[data-tellplot="editor"]');
-      while (node !== null) {
-        const fiberKey = Object.keys(node).find(key => key.startsWith('__reactFiber$'));
-        let fiber: unknown = fiberKey === undefined ? undefined : Reflect.get(node, fiberKey);
-        while (isRecord(fiber)) {
-          const ref = fiber['ref'];
-          const handle = isRecord(ref) ? ref['current'] : undefined;
-          const exportImage = isRecord(handle) ? handle['exportImage'] : undefined;
-          if (typeof exportImage === 'function') {
-            return options => Promise.resolve(Reflect.apply(exportImage, handle, [options]));
-          }
-          fiber = fiber['return'];
-        }
-        node = node.parentElement;
-      }
-      return undefined;
-    };
-    const exportImage = findExportImage();
-    if (exportImage === undefined) {
-      throw new Error('Expected the mounted ChartEditor handle');
-    }
-    const exportBitmap = async (pixelRatio: number) => {
-      const result = await exportImage({ format: 'png', pixelRatio, background: '#ffffff' });
-      if (
-        !isRecord(result) ||
-        !(result['blob'] instanceof Blob) ||
-        typeof result['width'] !== 'number' ||
-        typeof result['height'] !== 'number'
-      ) {
-        throw new Error('Expected a PNG export result');
-      }
-      return {
-        width: result['width'],
-        height: result['height'],
-        bitmap: await createImageBitmap(result['blob']),
+  // Both images come from the workbench export menu's PNG scale options.
+  const exportScaled = async (scale: '1x' | '3x'): Promise<string> => {
+    await page.getByRole('button', { name: '导出' }).click();
+    await page.getByRole('menuitemradio', { name: scale }).click();
+    await expect(page.getByRole('menuitemradio', { name: scale })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
+    return (await readDownload(await chooseExport(page, 'PNG 图像', false))).toString('base64');
+  };
+  const singleBase64 = await exportScaled('1x');
+  const tripleBase64 = await exportScaled('3x');
+
+  const exported = await page.evaluate(
+    async ({ singlePng, triplePng }) => {
+      const exportBitmap = async (base64: string) => {
+        const bytes = Uint8Array.from(atob(base64), character => character.charCodeAt(0));
+        const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
+        return { width: bitmap.width, height: bitmap.height, bitmap };
       };
-    };
-    const pixels = (bitmap: ImageBitmap, width: number, height: number): Uint8ClampedArray => {
-      const canvas = document.createElement('canvas');
-      canvas.width = width;
-      canvas.height = height;
-      const context = canvas.getContext('2d');
-      if (context === null) {
-        throw new Error('Expected an export analysis context');
-      }
-      context.imageSmoothingQuality = 'high';
-      context.drawImage(bitmap, 0, 0, width, height);
-      return context.getImageData(0, 0, width, height).data;
-    };
-    const meanChannelDifference = (left: Uint8ClampedArray, right: Uint8ClampedArray): number => {
-      let total = 0;
-      for (let offset = 0; offset < left.length; offset += 1) {
-        total += Math.abs((left[offset] ?? 0) - (right[offset] ?? 0));
-      }
-      return total / left.length;
-    };
-    const single = await exportBitmap(1);
-    const triple = await exportBitmap(3);
-    const draws = Reflect.get(window, '__tellplotOffscreenDraws') as OffscreenDrawRecord[];
-    const nativeTriple = pixels(triple.bitmap, triple.width, triple.height);
-    return {
-      width: triple.width,
-      height: triple.height,
-      bitmapWidth: triple.bitmap.width,
-      bitmapHeight: triple.bitmap.height,
-      draw: draws.at(-1),
-      // Same layout: the 3x image reduced to 1x stays close to the 1x export.
-      layoutDifference: meanChannelDifference(
-        pixels(triple.bitmap, single.width, single.height),
-        pixels(single.bitmap, single.width, single.height),
-      ),
-      // More detail: the 3x image differs from the 1x export stretched to 3x.
-      detailDifference: meanChannelDifference(
-        nativeTriple,
-        pixels(single.bitmap, triple.width, triple.height),
-      ),
-    };
-  });
+      const pixels = (bitmap: ImageBitmap, width: number, height: number): Uint8ClampedArray => {
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const context = canvas.getContext('2d');
+        if (context === null) {
+          throw new Error('Expected an export analysis context');
+        }
+        context.imageSmoothingQuality = 'high';
+        context.drawImage(bitmap, 0, 0, width, height);
+        return context.getImageData(0, 0, width, height).data;
+      };
+      const meanChannelDifference = (left: Uint8ClampedArray, right: Uint8ClampedArray): number => {
+        let total = 0;
+        for (let offset = 0; offset < left.length; offset += 1) {
+          total += Math.abs((left[offset] ?? 0) - (right[offset] ?? 0));
+        }
+        return total / left.length;
+      };
+      const single = await exportBitmap(singlePng);
+      const triple = await exportBitmap(triplePng);
+      const draws = Reflect.get(window, '__tellplotOffscreenDraws') as OffscreenDrawRecord[];
+      const nativeTriple = pixels(triple.bitmap, triple.width, triple.height);
+      return {
+        width: triple.width,
+        height: triple.height,
+        bitmapWidth: triple.bitmap.width,
+        bitmapHeight: triple.bitmap.height,
+        draw: draws.at(-1),
+        // Same layout: the 3x image reduced to 1x stays close to the 1x export.
+        layoutDifference: meanChannelDifference(
+          pixels(triple.bitmap, single.width, single.height),
+          pixels(single.bitmap, single.width, single.height),
+        ),
+        // More detail: the 3x image differs from the 1x export stretched to 3x.
+        detailDifference: meanChannelDifference(
+          nativeTriple,
+          pixels(single.bitmap, triple.width, triple.height),
+        ),
+      };
+    },
+    { singlePng: singleBase64, triplePng: tripleBase64 },
+  );
 
   expect(exported.width).toBe(Math.round(plotBox?.width ?? 0) * 3);
   expect(exported.height).toBe(Math.round(plotBox?.height ?? 0) * 3);
@@ -501,8 +499,11 @@ test('SVG export reflects collapsed state and contains no executable or source m
   await page.getByRole('button', { name: '折叠 增长驱动' }).click();
 
   const download = await chooseExport(page, 'SVG 图像');
-  await expect(page.getByRole('status', { name: '文件状态' })).toContainText('SVG_EXPORTED');
-  expect(download.suggestedFilename()).toBe('2026-h1-operating-profit-bridge.svg');
+  await expect(page.getByRole('status', { name: '文件状态' })).toHaveAttribute(
+    'data-status',
+    'SVG_EXPORTED',
+  );
+  expect(download.suggestedFilename()).toBe('经营变动瀑布图.svg');
   const svg = (await readDownload(download)).toString('utf8');
   expect(svg).toContain('<svg');
   expect(svg).toContain('经营变动瀑布图');
@@ -538,7 +539,10 @@ test('nested JSON preserves the recursive view and SVG exports only its visible 
   await expect(page.locator(EDITOR)).toHaveAttribute('data-view-revision', '3');
 
   const jsonDownload = await chooseExport(page, 'ViewSpec JSON');
-  await expect(page.getByRole('status', { name: '文件状态' })).toContainText('JSON_EXPORTED');
+  await expect(page.getByRole('status', { name: '文件状态' })).toHaveAttribute(
+    'data-status',
+    'JSON_EXPORTED',
+  );
   const json = (await readDownload(jsonDownload)).toString('utf8');
   const exported = JSON.parse(json) as {
     readonly revision: number;
@@ -563,7 +567,10 @@ test('nested JSON preserves the recursive view and SVG exports only its visible 
   expect(json).not.toContain('价格提升');
 
   const svgDownload = await chooseExport(page, 'SVG 图像');
-  await expect(page.getByRole('status', { name: '文件状态' })).toContainText('SVG_EXPORTED');
+  await expect(page.getByRole('status', { name: '文件状态' })).toHaveAttribute(
+    'data-status',
+    'SVG_EXPORTED',
+  );
   const svg = (await readDownload(svgDownload)).toString('utf8');
   expect(svg).toContain('经营桥');
   expect(svg).not.toContain('增长驱动');

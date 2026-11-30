@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
-import { activateInspectorPanel, activateOutlinePanel } from './editorPanels';
+import { activateInspectorPanel, activateOutlinePanel, showUsageGuide } from './editorPanels';
 
 const EDITOR = '[data-tellplot="editor"]';
 const COMMAND_FEEDBACK = '.tp-command-feedback';
@@ -36,6 +36,7 @@ async function rootOrder(page: Page): Promise<readonly string[]> {
 }
 
 async function serializedViewSpecBytes(page: Page): Promise<Buffer> {
+  await showUsageGuide(page);
   const guide = page.getByRole('complementary', { name: '在项目中使用 TellPlot' });
   await guide.getByRole('tab', { name: '视图状态' }).click();
   const input = page.getByRole('textbox', { name: 'TellPlot 视图状态' });

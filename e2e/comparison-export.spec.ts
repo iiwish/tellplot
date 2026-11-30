@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 
 import { expect, test, type Download, type Page } from '@playwright/test';
 
-import { activateInspectorPanel, activateOutlinePanel } from './editorPanels';
+import { activateInspectorPanel, activateOutlinePanel, showUsageGuide } from './editorPanels';
 
 const EDITOR = '[data-tellplot="editor"]';
 const MULTI_SELECT_MODIFIER: 'Meta' | 'Control' =
@@ -187,6 +187,7 @@ async function inspectSvg(
 }
 
 async function setComparisonLegend(page: Page, legend: boolean) {
+  await showUsageGuide(page);
   const input = page.getByRole('textbox', { name: 'TellPlot 图表配置' });
   const config = JSON.parse(await input.inputValue()) as {
     appearance?: { legend?: boolean };
@@ -361,6 +362,8 @@ for (const journey of [
     await activeInspector.getByRole('textbox', { name: '注释' }).fill(annotation);
     await activeInspector.getByRole('button', { name: '保存注释' }).click();
 
+    await showUsageGuide(page);
+
     const guide = page.getByRole('complementary', { name: '在项目中使用 TellPlot' });
     await guide.getByRole('tab', { name: '视图状态' }).click();
     await expect(page.getByRole('textbox', { name: 'TellPlot 视图状态' })).toHaveValue(
@@ -401,7 +404,10 @@ for (const journey of [
       mimeType: 'application/json',
       buffer: Buffer.from(viewJson),
     });
-    await expect(page.getByRole('status', { name: '文件状态' })).toContainText('VIEW_IMPORTED');
+    await expect(page.getByRole('status', { name: '文件状态' })).toHaveAttribute(
+      'data-status',
+      'VIEW_IMPORTED',
+    );
 
     await activateOutlinePanel(page);
     const restoredGroup = page.getByRole('treeitem', { name: new RegExp(groupLabel, 'u') });

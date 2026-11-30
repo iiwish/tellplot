@@ -314,7 +314,9 @@ for (const layout of ['column', 'bar'] as const) {
 
     const svgDownload = await chooseExport(page, 'SVG 图像');
     const svg = (await readDownload(svgDownload)).toString('utf8');
-    expect(svgDownload.suggestedFilename()).toBe('2026-h1-category-performance.svg');
+    expect(svgDownload.suggestedFilename()).toBe(
+      `${layout === 'bar' ? '分类条形图' : '分类柱状图'}.svg`,
+    );
     expect(svg).toContain('<svg');
     expect(svg).toContain(layout === 'bar' ? '分类条形图' : '分类柱状图');
     expect(svg).toContain('订阅业务');
@@ -327,7 +329,9 @@ for (const layout of ['column', 'bar'] as const) {
 
     const pngDownload = await chooseExport(page, 'PNG 图像');
     const png = await readDownload(pngDownload);
-    expect(pngDownload.suggestedFilename()).toBe('2026-h1-category-performance.png');
+    expect(pngDownload.suggestedFilename()).toBe(
+      `${layout === 'bar' ? '分类条形图' : '分类柱状图'}.png`,
+    );
     expect(png.subarray(1, 4).toString('ascii')).toBe('PNG');
     const pixels = await page.evaluate(async base64 => {
       const bytes = Uint8Array.from(atob(base64), character => character.charCodeAt(0));

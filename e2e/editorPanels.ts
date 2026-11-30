@@ -45,3 +45,14 @@ export async function activateOutlinePanel(page: Page): Promise<void> {
   await tab.click();
   await expect(tab).toHaveAttribute('aria-selected', 'true');
 }
+
+/** The developer usage code panel is secondary in the online tool and closed by default. */
+export async function showUsageGuide(page: Page): Promise<void> {
+  // The workbench is lazy-loaded; wait for its usage toggle in either state first.
+  await expect(page.getByRole('button', { name: /^(显示|隐藏)使用代码$/u })).toBeVisible();
+  const show = page.getByRole('button', { name: '显示使用代码' });
+  if (await show.isVisible()) {
+    await show.click();
+  }
+  await expect(page.getByRole('textbox', { name: 'TellPlot 图表配置' })).toBeVisible();
+}

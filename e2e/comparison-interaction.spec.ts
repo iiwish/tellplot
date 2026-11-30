@@ -1,5 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
+import { showUsageGuide } from './editorPanels';
+
 const EDITOR = '[data-tellplot="editor"]';
 const PALETTE = ['#0072B2', '#D55E00'] as const;
 type ComparisonMode =
@@ -182,6 +184,7 @@ async function openEditor(page: Page): Promise<void> {
 }
 
 async function applyConfig(page: Page, value: Record<string, unknown>): Promise<Locator> {
+  await showUsageGuide(page);
   const input = page.getByRole('textbox', { name: 'TellPlot 图表配置' });
   await input.fill(JSON.stringify(value, null, 2));
   await expect(page.getByRole('status', { name: '图表配置状态' })).toContainText('已同步');

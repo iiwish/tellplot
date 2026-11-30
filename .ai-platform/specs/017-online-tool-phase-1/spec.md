@@ -307,7 +307,8 @@ R2 分两层：单元格层（`parseNumberText`，只看一个单元格的文本
   `data_updated`、`view_edited`、`chart_reopened`、`exported`；只打开页面不算使用。
 - SC-011：接收端去重后的邮箱数，加所有者人工记录的其他渠道询问数。
 - SC-012：首次 `chart_created(source=paste)` 事件中耗时分桶 `<30s` 与 `30-60s` 的占比；它是近似指标，
-  不包含“是否阅读文档”的判断。
+  不包含“是否阅读文档”的判断。`first` 只标记该匿名标识第一次用自己的数据（`source` 为 `paste` 或
+  `file`）成图，一键示例成图不占用 `first`；耗时从本页首次 `workbench_opened` 起算（T156 实现口径）。
 
 已知偏差：广告拦截、网络不可达、用户关闭统计、Safari 清除本地存储都会让数值偏低；同一人换浏览器会被计为
 多人。偏差方向在 SC-009 上不确定，在 SC-010 上偏低。
