@@ -8,7 +8,7 @@ TellPlot 让财务分析与汇报用户把表格数据直接变成可调整叙�
 
 ## Direction
 
-1. 在线工具（G009 第一阶段，范围已确认）。
+1. 在线工具（G009 第一阶段，范围与计划已确认，待执行）。
 2. Excel 插件（未确认）：选中单元格直接出图，以第一阶段的回访数据为启动条件。
 3. PowerPoint 插件（未确认）：需要先回答插入静态图后如何回到可编辑状态，以及原生图形是否值得投入。
 
@@ -143,7 +143,7 @@ npm 公开发布，源码继续在 GitHub 以 `FSL-1.1-MIT` 公开；`tellplot@1
 
 ## G009 在线工具第一阶段
 
-- Status: 范围 Confirmed，Planning 待起草
+- Status: Confirmed，待执行（批次 A）
 - Goal: 验证财务分析与汇报用户会不会反复回来使用 `https://tellplot.com` 在线工具。
 - Included scope: 表格粘贴导入与数据面板、浏览器本地图表库与单文件导入导出、高清 PNG/复制图片/SVG
   导出、面向分析师的首页与示例入口、匿名使用度量与隐私说明、“专业版”意愿探测入口；界面只提供简体中文。
@@ -151,7 +151,8 @@ npm 公开发布，源码继续在 GitHub 以 `FSL-1.1-MIT` 公开；`tellplot@1
   上传、AI 和移动端编辑。
 - Acceptance: SC-009 至 SC-012；SC-010 达成才进入第二阶段范围确认。
 - Boundary: 只在 `apps/playground` 中实现并只消费 `tellplot` 公共入口；在线工具层采用验证阶段轻量门禁，
-  `packages/*` 质量要求不变。technical plan、TDR 与 work graph 尚未起草和批准，度量工具在 TDR 中决策。
+  `packages/*` 质量要求不变。technical plan、TDR-027 与 T150-T166 work graph 已于 2026-11-30 获批准，可按
+  `.ai-platform/specs/017-online-tool-phase-1/` 执行；度量接收端为自建 Cloudflare Worker + D1。
 
 ## Decision Gates
 

@@ -2,11 +2,13 @@
 
 ## 项目状态
 
-- 当前状态（2026-11-24）：用户已确认产品定位调整（`product-design.md` 2.0.0）：主要用户为财务分析与汇报
+- 当前状态（2026-11-30）：用户已确认产品定位调整（`product-design.md` 2.0.0）：主要用户为财务分析与汇报
   用户，主要交付物为 `https://tellplot.com` 在线工具，`tellplot` 引擎包为支撑层。`tellplot@1.0.0` 与
   `tellplot@2.0.0` 永久为 MIT；`FSL-1.1-MIT` 从 2.0.0 之后的版本生效。2.0.0 之后的版本暂停 npm 公开发布，
-  源码继续在 GitHub 公开。G009 在线工具第一阶段范围已确认，但 technical plan、TDR 与 work graph 尚未
-  起草和批准，因此尚不可开始实现。
+  源码继续在 GitHub 公开。G009 在线工具第一阶段范围已确认；technical plan、TDR-027 与 T150-T166 work
+  graph 已于 2026-11-30 获用户批准，可按 `.ai-platform/specs/017-online-tool-phase-1/` 执行（从批次 A 开始）。
+  唯一待决事项为是否修订章程把轻量门禁扩展到 `apps/collector`，决定前 `apps/collector` 按章程现行默认要求
+  执行；`@antv/g` 直接依赖、各批次合入 `main` 与远程基础设施操作仍需单独授权。
 - 当前阶段：T101-T116、G002 / T117、G002-R1 / T118、G002-R2 / T119、G002-R3 / T122、
   G004 / T123、G006 / T125-T129 与 G007 / T131 均已验收；`tellplot@1.0.0` 已发布到 npm 和 GitHub。
 - G008 / T132-T134 已完成并处于 `Needs_Review`；官网由 Vercel 从 clean Git source 部署到

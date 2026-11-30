@@ -2,9 +2,9 @@
 
 ## Metadata
 
-- Version: 0.59.0
+- Version: 0.61.0
 - Status: Active
-- Last updated: 2026-11-24
+- Last updated: 2026-11-30
 - Scope: T101-T116、G002 系列、G004、G006 与 G007 已验收；`tellplot@1.0.0` 已完成公开发布；
   G003 产品、breaking contract、TDR-025、technical plan 与 work graph 已确认；T135-T141 与 G003 已完成
   质量矩阵、三层终审和用户验收；G003-R1 2.0 发布准备范围、TDR-026、plan 与 T142-T145 work graph
@@ -12,7 +12,8 @@
   clean-source local commit candidate；G003-R2B已通过 T149-A004完成 final PR、fresh CI、merge与 post-merge
   main CI；用户于2026-08-31完成 G003-R2A、G003-R2B与 T146-T149目标级验收，均处于 `Accepted`；
   `tellplot@2.0.0` 已于 2026-08-31 以 MIT 发布到 npm；用户于 2026-11-24 确认 `product-design.md` 2.0.0
-  定位调整与 G009 在线工具第一阶段范围，G009 的 technical plan、TDR 与 work graph 尚未起草，未分配任务编号
+  定位调整与 G009 在线工具第一阶段范围；G009 的 technical plan、TDR-027 与 T150-T166 work graph 已于同日
+  起草，并由用户于 2026-11-30 明确批准为 `Confirmed`，待执行（批次 A）
 
 ## Goal-Level Delivery
 
@@ -39,7 +40,7 @@
 | G005 - 四包公开稳定版发布 | Superseded | T130 的安全门禁由 G007 复用；四包公开目标由单包决策取代 |
 | G006 - 框架无关编辑器架构 | Accepted | T125-T129；内部四层架构、完整编辑器与质量门禁已验收 |
 | G007 - 单包分发与公开发布 | Accepted | T131；`tellplot@1.0.0` 已发布，内部 core/editor/React/Vue layers 保持 private |
-| G009 - 在线工具第一阶段 | 范围 Confirmed，Planning 待起草 | 尚无任务编号；US-009 至 US-014 范围已于 2026-11-24 确认，technical plan、TDR 与 work graph 待起草和批准 |
+| G009 - 在线工具第一阶段 | Confirmed，待执行（批次 A） | T150-T166；spec/plan/tasks 位于 `017-online-tool-phase-1`，TDR-027 Confirmed（2026-11-30）；唯一待决为 `apps/collector` 门禁的章程修订 |
 
 ## T001 - 确认产品设计与项目章程
 
@@ -316,3 +317,39 @@ attempt 2与 post-merge main CI `33355542311`全部成功；目标 focus case在
 
 Public release保持独立人工闸门：`v2.0.0` tag、release workflow、npm stage/publish、2FA approval、GitHub
 Release与 dist-tag均未执行。
+
+## G009 Planning（Confirmed）
+
+用户于 2026-11-24 确认 G009 范围（US-009 至 US-014），并于 2026-11-30 明确批准 Feature
+`.ai-platform/specs/017-online-tool-phase-1/` 的 `spec.md`、`plan.md`、`tasks.md` 与 TDR-027，均为 `Confirmed`。
+所有者决定：接收端采用 Cloudflare Worker + D1（随之批准 TDR-024 的 CSP 修订）；度量“告知 + 可关闭”；批准 T154
+修改引擎层；SC-010 的 8 周窗口自批次 A 上线日起算；隐私与保留期按 spec 取值（事件保存 180 天，联系渠道为
+`SUPPORT.md` 所列 GitHub 渠道）；数值解析按 spec R2 放宽（横线零、百分数、`万`/`亿` 等数量单位）。
+
+权威任务定义位于 feature `tasks.md`。`apps/playground` 任务适用 CD-014 轻量门禁，不生成逐任务 packet、checklist
+或 evidence；T154 触及 `packages/editor`，适用引擎完整门禁；`apps/collector`（T157、T164 接收端部分）在章程修订
+前按章程现行默认要求执行。唯一待决事项为是否修订章程把轻量门禁扩展到 `apps/collector`（TDR-027-I）。仍需单独
+授权或由所有者亲自执行：`@antv/g` 直接依赖、每个批次合入 `main`、创建 D1/Worker、绑定子域名、配置 Vercel
+环境变量与生产冒烟。
+
+| Task | 批次 | Status | Depends on | Gate |
+| --- | --- | --- | --- | --- |
+| T150 - 表格文本与数值解析 | A | Ready | 无 | 轻量 |
+| T151 - 表格到图表数据与校验管线 | A | Pending | T150 | 轻量 |
+| T152 - 重新导入视图对账 | A | Pending | T151 | 轻量 + 不变量测试 |
+| T153 - 粘贴入口与数据面板 | A | Pending | T152 | 轻量 |
+| T154 - [引擎] PNG 真实倍率离屏渲染 | A | Ready | 无（G1 已批准；`@antv/g` 依赖另需批准） | 完整 |
+| T155 - 高清导出与复制图片 | A | Pending | T153、T154 | 轻量 |
+| T156 - 匿名度量客户端与隐私说明 | A | Ready | 无 | 轻量 |
+| T157 - 度量接收端（事件端点） | A | Ready | 无 | 章程现行默认要求（TDR-027-I 待决） |
+| T158 - 批次 A 上线 | A | Pending | T153、T155、T156、T157；所有者外部操作 | 远程闸门 |
+| T159 - 图表文件与库记录 schema | B | Pending | T158 | 轻量 |
+| T160 - 本地存储与自动保存 | B | Pending | T159 | 轻量 |
+| T161 - 图表库与图表文件 UI | B | Pending | T160 | 轻量 |
+| T162 - 批次 B 上线 | B | Pending | T161 | 远程闸门 |
+| T163 - 分析师首页与一键示例 | C | Pending | T158 | 轻量 |
+| T164 - 专业版入口与邮箱端点 | C | Pending | T158；文案上线前由所有者过目 | 轻量（接收端同 T157） |
+| T165 - 批次 C 上线与 G009 收口 | C | Pending | T162、T163、T164 | 远程闸门 + 轻量 |
+| T166 - SVG 转 PowerPoint 形状探索 | 探索 | Ready | 无 | 不适用（非验收） |
+
+粗略规模：批次 A 大，批次 B 中，批次 C 小到中。不作日期承诺。
