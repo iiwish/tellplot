@@ -1,0 +1,108 @@
+schema_version: 1
+packet_id: EP-017-T154
+task_id: T154
+feature_id: 017-online-tool-phase-1
+packet_status: needs_review
+mode: execute_one_task
+adapter: claude-code
+
+governance_inputs:
+  constitution: .ai-platform/memory/constitution.md
+  feature_spec: .ai-platform/specs/017-online-tool-phase-1/spec.md
+  technical_decision: .ai-platform/docs/technology-decision-record.md#tdr-027-g009-在线工具第一阶段技术决策
+  feature_plan: .ai-platform/specs/017-online-tool-phase-1/plan.md
+  work_graph: .ai-platform/specs/017-online-tool-phase-1/tasks.md
+  approval_gates:
+    plan_tdr_work_graph: Confirmed by user on 2026-11-30
+    tdr_027_g: G1 engine fix approved by user on 2026-11-30
+    tdr_027_h: Keep tellplot 2.0.0 and release descriptor; record in CHANGELOG Unreleased
+    dependency: Not authorized (@antv/g direct dependency is a separate gate; not needed)
+    remote_git: Not authorized
+
+work_unit:
+  title: PNG 真实倍率离屏渲染
+  goal: >-
+    Render the offscreen PNG canvas at the requested pixelRatio so exports above the screen devicePixelRatio are no
+    longer upscaled bitmaps, without changing ExportOptions/ExportResult, output size, layout or the public surface.
+  requirements:
+    - US-011
+    - FR-012
+    - FR-021
+    - SC-003
+  depends_on:
+    - Planning and TDR-027-G approved on 2026-11-30
+  blocks:
+    - T155
+  parallel: true
+  conflicts_with: []
+
+codebase_context:
+  local_instructions:
+    - AGENTS.md
+  relevant_files:
+    - packages/editor/src/export/pngExport.ts
+    - packages/editor/src/export/svgExport.ts
+    - packages/editor/src/rendering/g2/exportRuntime.ts
+    - packages/editor/tests/export/**
+    - packages/editor/tests/rendering/g2/export-runtime.test.ts
+    - e2e/export.spec.ts
+    - e2e/comparison-export.spec.ts
+  source_baseline:
+    branch: feat/g009-batch-a
+    head: d6bd35aa5d0055e6ad3370487d74e8892a99fe7a
+  existing_patterns:
+    - Offscreen G2 render is owned by withOffscreenG2Render and released after the bounded format reader.
+    - G2 5.4.8 creates its G Canvas synchronously in render(); G CanvasConfig.devicePixelRatio drives Canvas2D resize.
+  forbidden_changes:
+    - Any package.json dependency or lockfile change.
+    - ExportOptions/ExportResult signature, range or output size changes.
+    - packages/tellplot/package.json version or scripts/release/current-release.json.
+    - Files owned by parallel T150 (apps/playground/src/import/**) or T157 (apps/collector/**).
+
+execution_constraints:
+  allowed_files:
+    - packages/editor/src/export/pngExport.ts
+    - packages/editor/src/rendering/g2/exportRuntime.ts
+    - packages/editor/tests/**
+    - e2e/export.spec.ts
+    - CHANGELOG.md
+    - .ai-platform/evidence/T154/**
+    - .ai-platform/specs/017-online-tool-phase-1/packets/T154.yaml
+  shared_worktree: true
+  no_commit: true
+
+tdd_plan:
+  red:
+    - In Chromium with devicePixelRatio 1, a 3x export copies a 672x596 offscreen backing store into a 2016x1788 output.
+  green:
+    - Set the G canvas devicePixelRatio and resize right after render() creates it and before the first frame.
+  refactor:
+    - Keep the density option internal to OffscreenG2RenderRequest; fail closed when no canvas exists.
+
+validation_loop:
+  commands:
+    - pnpm exec vitest run packages/editor
+    - pnpm --filter @tellplot/editor typecheck
+    - pnpm exec eslint <changed files>
+    - pnpm exec prettier --check <changed files>
+    - pnpm exec playwright test e2e/export.spec.ts e2e/comparison-export.spec.ts --project=chromium --project=firefox --project=webkit
+    - git diff --check
+  expected_signals:
+    - Offscreen backing store equals output size at 3x; layout difference below 2 and detail difference above 0.4.
+    - Existing screen/SVG/PNG parity, 2/4-series, sign and empty export tests stay green.
+  deferred_to_goal_matrix:
+    - pnpm format:check / lint / typecheck / test:coverage / build / test:package / test:framework-matrix
+    - pnpm test:e2e / test:a11y / test:performance / test:browser-previous
+    - three-lens review
+
+evidence_contract:
+  root: .ai-platform/evidence/T154
+  required_files:
+    - summary.md
+
+review_contract:
+  lenses:
+    - spec_compliance
+    - bug_and_code_quality
+    - qa_acceptance
+  pass_condition: Critical 0, High 0, Medium 0 unresolved

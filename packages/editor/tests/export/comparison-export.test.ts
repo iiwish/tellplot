@@ -7,8 +7,10 @@ import { exportSvgChart } from '../../src/export/svgExport';
 const g2Mock = vi.hoisted(() => {
   class Chart {
     static specs: unknown[] = [];
+    static canvasResizes: { devicePixelRatio?: number; width: number; height: number }[] = [];
 
     readonly container: HTMLElement;
+    readonly canvasConfig: { devicePixelRatio?: number } = {};
     readonly renderer: unknown;
     spec: unknown;
 
@@ -46,6 +48,19 @@ const g2Mock = vi.hoisted(() => {
         this.container.append(canvas);
       }
       return Promise.resolve();
+    }
+
+    getContext(): {
+      canvas: { getConfig(): { devicePixelRatio?: number }; resize(w: number, h: number): void };
+    } {
+      return {
+        canvas: {
+          getConfig: () => this.canvasConfig,
+          resize: (width, height) => {
+            Chart.canvasResizes.push({ ...this.canvasConfig, width, height });
+          },
+        },
+      };
     }
 
     destroy(): void {
@@ -115,6 +130,7 @@ function intervalSpec(): {
 
 beforeEach(() => {
   g2Mock.Chart.specs = [];
+  g2Mock.Chart.canvasResizes = [];
 });
 
 describe('comparison image export', () => {
@@ -237,6 +253,7 @@ describe('comparison image export', () => {
     );
 
     expect(intervalSpec().legend).toEqual({ color: false });
+    expect(g2Mock.Chart.canvasResizes).toEqual([{ devicePixelRatio: 2, width: 640, height: 360 }]);
     expect(result).toMatchObject({ mimeType: 'image/png', width: 1280, height: 720 });
     expect(result.blob.size).toBeGreaterThan(0);
   });

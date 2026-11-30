@@ -22,6 +22,10 @@ const g2Mock = vi.hoisted(() => {
     constructor(options: { readonly container: HTMLElement }) {
       instances.push(this);
       options.container.append(options.container.ownerDocument.createElement('canvas'));
+      if (options.container.getAttribute('data-tellplot-offscreen-chart') === 'canvas') {
+        // PNG export sets the offscreen G canvas density right after `render()` creates it.
+        this.context.canvas = { getConfig: () => ({}), resize: (): void => undefined };
+      }
     }
   }
   return { Chart, instances, renderQueue };

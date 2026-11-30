@@ -16,6 +16,8 @@ TellPlot 使用 Semantic Versioning。稳定版本的 breaking public API、sche
 - 图表框选拖到绘图区外松开时仍会完成当前选区并打开分组命名弹窗；元素拖拽在图外松开仍保持取消语义。
 - Firefox 中指针移出浏览器视口后释放会可靠取消图表与大纲交互；图表不再响应右键或中键拖拽，
   大纲拖拽也不会被其他指针覆盖或取消。
+- PNG 导出按请求的 `pixelRatio` 真实渲染离屏画布：倍率高于屏幕 `devicePixelRatio` 时（例如 100% 缩放
+  屏幕导出 2x/3x）不再把低分辨率位图放大；`ExportOptions`、`ExportResult` 与输出宽高不变。
 
 ## 2.0.0 - 2026-08-31
 

@@ -8,6 +8,18 @@ const g2Mock = vi.hoisted(() => {
     static instances: Chart[] = [];
     static renderError: Error | undefined;
     static renderPromise: Promise<void> | undefined;
+    static canvasMissing = false;
+
+    readonly canvasConfig: { devicePixelRatio?: number } = {};
+    readonly resize = vi.fn((width: number, height: number): void => {
+      this.resizes.push({ ...this.canvasConfig, width, height });
+    });
+    readonly resizes: { devicePixelRatio?: number; width: number; height: number }[] = [];
+    readonly getContext = vi.fn(() => ({
+      canvas: Chart.canvasMissing
+        ? undefined
+        : { getConfig: () => this.canvasConfig, resize: this.resize },
+    }));
 
     readonly options = vi.fn((): this => this);
     readonly render = vi.fn((): Promise<void> => {
@@ -46,6 +58,7 @@ beforeEach(() => {
   g2Mock.Chart.instances = [];
   g2Mock.Chart.renderError = undefined;
   g2Mock.Chart.renderPromise = undefined;
+  g2Mock.Chart.canvasMissing = false;
   document.body.replaceChildren();
 });
 
@@ -183,5 +196,79 @@ describe('offscreen G2 export runtime', () => {
     expect(g2Mock.Chart.instances[0]?.config).toEqual(
       expect.objectContaining({ renderer: expect.any(svgMock.Renderer) }),
     );
+  });
+
+  it('sets the requested canvas density before the first frame is painted', async () => {
+    let releaseRender: () => void = () => undefined;
+    g2Mock.Chart.renderPromise = new Promise(resolve => {
+      releaseRender = resolve;
+    });
+    const pending = withOffscreenG2Render(
+      {
+        ownerDocument: document,
+        parent: document.body,
+        renderer: 'canvas',
+        width: 640,
+        height: 360,
+        spec: { type: 'interval' },
+        pixelRatio: 3,
+      },
+      () => undefined,
+    );
+
+    await vi.waitFor(() => expect(g2Mock.Chart.instances[0]?.resize).toHaveBeenCalledOnce());
+    const chart = g2Mock.Chart.instances[0];
+    expect(chart?.resizes).toEqual([{ devicePixelRatio: 3, width: 640, height: 360 }]);
+    expect(chart?.resize.mock.invocationCallOrder[0]).toBeGreaterThan(
+      chart?.render.mock.invocationCallOrder[0] ?? Number.POSITIVE_INFINITY,
+    );
+    releaseRender();
+    await pending;
+    expect(chart?.destroy).toHaveBeenCalledOnce();
+  });
+
+  it('normalizes a fractional density like G and leaves other surfaces untouched', async () => {
+    const request = {
+      ownerDocument: document,
+      parent: document.body,
+      width: 400,
+      height: 240,
+      spec: { type: 'interval' },
+    } as const;
+    await withOffscreenG2Render(
+      { ...request, renderer: 'canvas', pixelRatio: 1.5 },
+      () => undefined,
+    );
+    await withOffscreenG2Render({ ...request, renderer: 'canvas' }, () => undefined);
+    await withOffscreenG2Render({ ...request, renderer: 'svg', pixelRatio: 3 }, () => undefined);
+
+    const [fractional, screenDensity, svg] = g2Mock.Chart.instances;
+    expect(fractional?.resizes).toEqual([{ devicePixelRatio: 2, width: 400, height: 240 }]);
+    expect(screenDensity?.getContext).not.toHaveBeenCalled();
+    expect(svg?.getContext).not.toHaveBeenCalled();
+  });
+
+  it('fails closed and cleans up when G2 has not created a canvas to configure', async () => {
+    g2Mock.Chart.canvasMissing = true;
+    const reader = vi.fn(() => undefined);
+
+    await expect(
+      withOffscreenG2Render(
+        {
+          ownerDocument: document,
+          parent: document.body,
+          renderer: 'canvas',
+          width: 320,
+          height: 180,
+          spec: { type: 'interval' },
+          pixelRatio: 2,
+        },
+        reader,
+      ),
+    ).rejects.toThrow('Offscreen canvas is unavailable.');
+
+    expect(reader).not.toHaveBeenCalled();
+    expect(g2Mock.Chart.instances[0]?.destroy).toHaveBeenCalledOnce();
+    expect(document.body.querySelector('[data-tellplot-offscreen-chart]')).toBeNull();
   });
 });

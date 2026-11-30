@@ -188,6 +188,7 @@ export async function exportPngChart(
         ownerDocument: request.ownerDocument,
         parent: body,
         renderer: 'canvas',
+        pixelRatio: options.pixelRatio,
         ...(request.signal === undefined ? {} : { signal: request.signal }),
         width,
         height,

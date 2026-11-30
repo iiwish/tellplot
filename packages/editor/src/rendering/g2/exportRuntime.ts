@@ -10,6 +10,12 @@ export interface OffscreenG2RenderRequest {
   readonly height: number;
   readonly spec: G2Spec;
   readonly signal?: AbortSignal;
+  /**
+   * Backing-store density for the canvas renderer. When omitted G uses the screen
+   * `devicePixelRatio`; PNG export passes its requested ratio so the bitmap is drawn at that
+   * density instead of being upscaled afterwards. Ignored by the SVG renderer.
+   */
+  readonly pixelRatio?: number;
 }
 
 function createOffscreenHost(request: OffscreenG2RenderRequest): HTMLDivElement {
@@ -58,6 +64,26 @@ function waitWithAbort<Result>(
   });
 }
 
+/**
+ * Applies the requested density through G's own canvas configuration. G2 creates its G canvas
+ * synchronously at the start of `render()`, and the first frame is drawn only after the canvas is
+ * ready, so the resize lands before anything is painted. The ratio is normalized like G's own
+ * constructor (integer, at least 1); a fractional request is rendered denser and then downsampled.
+ */
+function applyCanvasPixelRatio(
+  chart: G2Chart,
+  width: number,
+  height: number,
+  pixelRatio: number,
+): void {
+  const canvas = chart.getContext().canvas;
+  if (canvas === undefined) {
+    throw new Error('Offscreen canvas is unavailable.');
+  }
+  canvas.getConfig().devicePixelRatio = Math.max(1, Math.ceil(pixelRatio));
+  canvas.resize(width, height);
+}
+
 /** Keeps the rendered surface alive only for the bounded format reader. */
 export async function withOffscreenG2Render<Result>(
   request: OffscreenG2RenderRequest,
@@ -101,7 +127,13 @@ export async function withOffscreenG2Render<Result>(
     }
     throwIfAborted(request.signal);
     chart.options(request.spec);
-    await waitWithAbort(chart.render(), request.signal);
+    const rendering = chart.render();
+    if (request.renderer === 'canvas' && request.pixelRatio !== undefined) {
+      // Keep a failed density setup from leaving the render promise unobserved.
+      void rendering.catch(() => undefined);
+      applyCanvasPixelRatio(chart, request.width, request.height, request.pixelRatio);
+    }
+    await waitWithAbort(rendering, request.signal);
     throwIfAborted(request.signal);
     return await waitWithAbort(Promise.resolve(readResult(host)), request.signal);
   } finally {

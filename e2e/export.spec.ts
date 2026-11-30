@@ -244,6 +244,151 @@ test('PNG export is a nonempty double-density image and revokes its object URL',
     .toBeGreaterThan(0);
 });
 
+interface OffscreenDrawRecord {
+  readonly sourceWidth: number;
+  readonly sourceHeight: number;
+  readonly destinationWidth: number;
+  readonly destinationHeight: number;
+}
+
+test('PNG export renders natively at 3x when the screen devicePixelRatio is 1', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const records: OffscreenDrawRecord[] = [];
+    Object.defineProperty(window, '__tellplotOffscreenDraws', { value: records, writable: false });
+    const original: unknown = CanvasRenderingContext2D.prototype.drawImage;
+    Object.defineProperty(CanvasRenderingContext2D.prototype, 'drawImage', {
+      configurable: true,
+      writable: true,
+      value: function drawImage(this: CanvasRenderingContext2D, ...args: unknown[]): unknown {
+        const [source, , , destinationWidth, destinationHeight] = args;
+        if (
+          source instanceof HTMLCanvasElement &&
+          source.closest('[data-tellplot-offscreen-chart="canvas"]') !== null &&
+          typeof destinationWidth === 'number' &&
+          typeof destinationHeight === 'number'
+        ) {
+          records.push({
+            sourceWidth: source.width,
+            sourceHeight: source.height,
+            destinationWidth,
+            destinationHeight,
+          });
+        }
+        if (typeof original !== 'function') {
+          throw new Error('Expected the native drawImage');
+        }
+        return Reflect.apply(original, this, args);
+      },
+    });
+  });
+  await openEditor(page);
+  expect(await page.evaluate(() => window.devicePixelRatio)).toBe(1);
+  const plotBox = await page.getByTestId('tellplot-chart').boundingBox();
+  expect(plotBox).not.toBeNull();
+
+  // The workbench menu fixes PNG at 2x, so the public handle is reached through the React ref.
+  const exported = await page.evaluate(async () => {
+    const isRecord = (value: unknown): value is Record<string, unknown> =>
+      typeof value === 'object' && value !== null;
+    const findExportImage = (): ((options: unknown) => Promise<unknown>) | undefined => {
+      let node: Element | null = document.querySelector('[data-tellplot="editor"]');
+      while (node !== null) {
+        const fiberKey = Object.keys(node).find(key => key.startsWith('__reactFiber$'));
+        let fiber: unknown = fiberKey === undefined ? undefined : Reflect.get(node, fiberKey);
+        while (isRecord(fiber)) {
+          const ref = fiber['ref'];
+          const handle = isRecord(ref) ? ref['current'] : undefined;
+          const exportImage = isRecord(handle) ? handle['exportImage'] : undefined;
+          if (typeof exportImage === 'function') {
+            return options => Promise.resolve(Reflect.apply(exportImage, handle, [options]));
+          }
+          fiber = fiber['return'];
+        }
+        node = node.parentElement;
+      }
+      return undefined;
+    };
+    const exportImage = findExportImage();
+    if (exportImage === undefined) {
+      throw new Error('Expected the mounted ChartEditor handle');
+    }
+    const exportBitmap = async (pixelRatio: number) => {
+      const result = await exportImage({ format: 'png', pixelRatio, background: '#ffffff' });
+      if (
+        !isRecord(result) ||
+        !(result['blob'] instanceof Blob) ||
+        typeof result['width'] !== 'number' ||
+        typeof result['height'] !== 'number'
+      ) {
+        throw new Error('Expected a PNG export result');
+      }
+      return {
+        width: result['width'],
+        height: result['height'],
+        bitmap: await createImageBitmap(result['blob']),
+      };
+    };
+    const pixels = (bitmap: ImageBitmap, width: number, height: number): Uint8ClampedArray => {
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const context = canvas.getContext('2d');
+      if (context === null) {
+        throw new Error('Expected an export analysis context');
+      }
+      context.imageSmoothingQuality = 'high';
+      context.drawImage(bitmap, 0, 0, width, height);
+      return context.getImageData(0, 0, width, height).data;
+    };
+    const meanChannelDifference = (left: Uint8ClampedArray, right: Uint8ClampedArray): number => {
+      let total = 0;
+      for (let offset = 0; offset < left.length; offset += 1) {
+        total += Math.abs((left[offset] ?? 0) - (right[offset] ?? 0));
+      }
+      return total / left.length;
+    };
+    const single = await exportBitmap(1);
+    const triple = await exportBitmap(3);
+    const draws = Reflect.get(window, '__tellplotOffscreenDraws') as OffscreenDrawRecord[];
+    const nativeTriple = pixels(triple.bitmap, triple.width, triple.height);
+    return {
+      width: triple.width,
+      height: triple.height,
+      bitmapWidth: triple.bitmap.width,
+      bitmapHeight: triple.bitmap.height,
+      draw: draws.at(-1),
+      // Same layout: the 3x image reduced to 1x stays close to the 1x export.
+      layoutDifference: meanChannelDifference(
+        pixels(triple.bitmap, single.width, single.height),
+        pixels(single.bitmap, single.width, single.height),
+      ),
+      // More detail: the 3x image differs from the 1x export stretched to 3x.
+      detailDifference: meanChannelDifference(
+        nativeTriple,
+        pixels(single.bitmap, triple.width, triple.height),
+      ),
+    };
+  });
+
+  expect(exported.width).toBe(Math.round(plotBox?.width ?? 0) * 3);
+  expect(exported.height).toBe(Math.round(plotBox?.height ?? 0) * 3);
+  expect(exported.bitmapWidth).toBe(exported.width);
+  expect(exported.bitmapHeight).toBe(exported.height);
+  // A native 3x render copies its backing store 1:1; an upscaled 1x bitmap would be one third wide.
+  expect(exported.draw).toEqual({
+    sourceWidth: exported.width,
+    sourceHeight: exported.height,
+    destinationWidth: exported.width,
+    destinationHeight: exported.height,
+  });
+  // Mean channel differences on a 0-255 scale. Measured in Chromium and Firefox: layout stays
+  // below 0.6 before and after the fix; detail is 0.02-0.14 when upscaled and 0.85-0.90 when native.
+  expect(exported.layoutDifference).toBeLessThan(2);
+  expect(exported.detailDifference).toBeGreaterThan(0.4);
+});
+
 test('PNG export snapshots the latest revision without reading a stale visible canvas', async ({
   page,
 }) => {
