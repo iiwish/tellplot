@@ -1,0 +1,30 @@
+# TellPlot 匿名度量接收端（TDR-027-A）。
+# 占位配置：由仓库所有者在部署前填写标有 REPLACE_ 的值；本文件不含任何 secret。
+# 部署工具 wrangler 由所有者以固定版本 `npx wrangler@<版本>` 执行，不写入 lockfile。步骤见 README.md。
+
+name = "tellplot-collector"
+main = "src/worker.ts"
+# 所有者部署时可改为部署当天的日期；不得晚于所用 wrangler 版本支持的日期。
+compatibility_date = "2026-11-01"
+
+# 只通过自定义域名提供服务：workers.dev 在中国大陆不可用，也不需要 Preview URL。
+workers_dev = false
+preview_urls = false
+routes = [{ pattern = "api.tellplot.com", custom_domain = true }]
+
+# 不保留请求日志（Security And Privacy）。部署后仍需在控制台确认 Workers Logs、Logpush、Tail 均未开启。
+logpush = false
+
+[observability]
+enabled = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "tellplot-collector"
+# 所有者执行 `npx wrangler@<版本> d1 create tellplot-collector` 后，把输出的 database_id 填在这里。
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+# 每日清理超过 180 天的事件：UTC 19:00 即 Asia/Shanghai 03:00。
+[triggers]
+crons = ["0 19 * * *"]

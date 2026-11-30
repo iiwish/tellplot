@@ -78,6 +78,8 @@ importers:
         specifier: 4.1.10
         version: 4.1.10(@types/node@22.20.1)(@vitest/coverage-v8@4.1.10)(jsdom@29.1.1)(vite@8.1.4(@types/node@22.20.1)(esbuild@0.27.7))
 
+  apps/collector: {}
+
   apps/playground:
     dependencies:
       lucide-react:
