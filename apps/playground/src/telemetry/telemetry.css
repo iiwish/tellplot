@@ -1,0 +1,170 @@
+/* Telemetry notice, privacy page and footer privacy link (T156). Kept out of playground.css on purpose. */
+
+/*
+ * Wide screens: the notice sits in the site header row (brand | nav | notice | actions), so the
+ * workbench keeps its full height and nothing overlays it. Narrow screens (the header has no room):
+ * a compact one-row strip between the header and the workbench.
+ */
+@media (min-width: 821px) {
+  .site-header--with-notice .site-header__inner {
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    column-gap: 24px;
+  }
+
+  .site-header--with-notice .site-desktop-nav {
+    justify-content: flex-start;
+  }
+}
+
+.telemetry-notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--site-ink);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.telemetry-notice--header {
+  justify-self: end;
+  width: 100%;
+  max-width: 640px;
+  padding: 0 0 0 12px;
+  border-left: 1px solid var(--site-rule);
+}
+
+.telemetry-notice--inline {
+  display: none;
+}
+
+.telemetry-notice__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--site-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.telemetry-notice__link,
+.site-privacy a {
+  flex: none;
+  color: #0d66d0;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.telemetry-notice__button,
+.site-privacy__button {
+  flex: none;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--site-rule-strong);
+  border-radius: 5px;
+  background: var(--site-paper);
+  color: var(--site-ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.telemetry-notice__button {
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+.telemetry-notice__button--primary,
+.site-privacy__button--primary {
+  border-color: var(--site-ink);
+  background: var(--site-ink);
+  color: var(--site-paper);
+}
+
+@media (max-width: 820px) {
+  .telemetry-notice--header {
+    display: none;
+  }
+
+  .site-app[data-route='playground'][data-telemetry-notice='visible'] {
+    grid-template-rows: 60px auto minmax(0, 1fr);
+  }
+
+  .telemetry-notice--inline {
+    display: flex;
+    padding: 4px 12px;
+    border-bottom: 1px solid var(--site-rule);
+    background: var(--site-canvas);
+  }
+}
+
+.site-privacy {
+  width: min(100%, 840px);
+  margin: 0 auto;
+  padding: 56px 40px 96px;
+  color: var(--site-ink);
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.site-privacy h1 {
+  margin: 0 0 12px;
+  font-size: 36px;
+  line-height: 44px;
+}
+
+.site-privacy h2 {
+  margin: 40px 0 8px;
+  font-size: 20px;
+  line-height: 28px;
+}
+
+.site-privacy ul {
+  padding-left: 1.25em;
+}
+
+.site-privacy__lead {
+  color: var(--site-muted);
+}
+
+.site-privacy__controls {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 20px;
+  border: 1px solid var(--site-rule);
+  border-radius: 6px;
+  background: var(--site-paper);
+}
+
+.site-privacy__controls p {
+  margin: 0;
+}
+
+.site-privacy__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.site-privacy__status {
+  font-weight: 600;
+}
+
+@media (max-width: 820px) {
+  .site-privacy {
+    padding: 40px 16px 72px;
+  }
+
+  .site-privacy h1 {
+    font-size: 28px;
+    line-height: 36px;
+  }
+}
+
+.site-footer__privacy {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

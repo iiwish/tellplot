@@ -143,7 +143,9 @@ pnpm lint && pnpm typecheck && pnpm test:unit    # 全仓门禁
    ```
 
    期望 `HTTP/2 204`；去掉 `Origin` 头时期望 `403`。
-8. 在 Vercel 只为 Production 环境设置 `VITE_TELLPLOT_COLLECTOR_URL`（取值以 T156 客户端约定为准）。
+8. 在 Vercel 只为 Production 环境设置 `VITE_TELLPLOT_COLLECTOR_URL=https://api.tellplot.com`（只填源：`https`、
+   无路径、无查询，末尾 `/` 可省略；客户端自行拼接 `/v1/events`，取值不合法时不发送）。`appVersion` 由构建
+   自动取 Vercel 提供的 `VERCEL_GIT_COMMIT_SHA` 前 7 位，无需设置；Preview 与本地构建不设置该变量。
 9. 批次 A 上线冒烟后，删除冒烟数据：复制 `queries/delete_anon_id.sql`，把 `__ANON_ID__` 替换为带引号的冒烟
    UUID，再执行 `npx wrangler@<版本> d1 execute tellplot-collector --remote --file <该文件>`。
 10. 记录批次 A 上线日（`Asia/Shanghai`），作为 SC-010 窗口起点。

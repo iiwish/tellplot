@@ -28,6 +28,9 @@ export function resolveSiteRoute(url: URL): SiteRoute {
   if (pathname === '/playground') {
     return { page: 'playground' };
   }
+  if (pathname === '/privacy') {
+    return { page: 'privacy' };
+  }
   return { page: 'not-found' };
 }
 
