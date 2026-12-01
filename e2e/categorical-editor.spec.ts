@@ -35,6 +35,11 @@ async function openCategorical(page: Page, layout: CategoricalLayout): Promise<v
     page.locator(`${EDITOR}[data-editor-state="ready"][data-chart-type="${layout}"]`),
   ).toBeVisible();
   await expect(page.getByTestId('tellplot-chart').locator('canvas').first()).toBeVisible();
+  // Wait for the renderer's own settled signal, not just a visible (possibly still empty) canvas.
+  await expect(page.getByTestId('tellplot-chart-stage')).toHaveAttribute(
+    'data-render-state',
+    'ready',
+  );
 }
 
 async function readDownload(download: Download): Promise<Buffer> {

@@ -38,7 +38,7 @@ T150-T152、T154、T156、T157 之间没有文件交叠，可以并行；T153 �
 
 ### T150 - 表格文本与数值解析
 
-- Status: Ready
+- Status: Needs_Review
 - Gate: 轻量
 - Size: 小
 - Depends on: 规划已于 2026-11-30 获批
@@ -65,7 +65,7 @@ T150-T152、T154、T156、T157 之间没有文件交叠，可以并行；T153 �
 
 ### T151 - 表格到图表数据与校验管线
 
-- Status: Pending
+- Status: Needs_Review
 - Gate: 轻量
 - Size: 中
 - Depends on: T150
@@ -88,7 +88,7 @@ T150-T152、T154、T156、T157 之间没有文件交叠，可以并行；T153 �
 
 ### T152 - 重新导入视图对账
 
-- Status: Pending
+- Status: Needs_Review
 - Gate: 轻量，但必须包含顺序与层级不变量测试（AGENTS.md 工程规则）
 - Size: 中
 - Depends on: T151
@@ -99,7 +99,7 @@ T150-T152、T154、T156、T157 之间没有文件交叠，可以并行；T153 �
 
 ### T153 - 粘贴入口与数据面板
 
-- Status: Pending
+- Status: Needs_Review
 - Gate: 轻量
 - Size: 中
 - Depends on: T152
@@ -115,7 +115,7 @@ T150-T152、T154、T156、T157 之间没有文件交叠，可以并行；T153 �
 
 ### T154 - [引擎] PNG 真实倍率离屏渲染
 
-- Status: Ready
+- Status: Needs_Review
 - Gate: 完整（触及 `packages/editor`）；packet 与 evidence 在执行时生成
 - Size: 中
 - Depends on: 规划与 TDR-027-G（G1 引擎修正）已于 2026-11-30 获批
@@ -132,7 +132,7 @@ T150-T152、T154、T156、T157 之间没有文件交叠，可以并行；T153 �
 
 ### T155 - 高清导出与复制图片
 
-- Status: Pending
+- Status: Needs_Review
 - Gate: 轻量
 - Size: 小到中
 - Depends on: T153、T154
@@ -144,7 +144,7 @@ T150-T152、T154、T156、T157 之间没有文件交叠，可以并行；T153 �
 
 ### T156 - 匿名度量客户端与隐私说明
 
-- Status: Ready
+- Status: Needs_Review
 - Gate: 轻量
 - Size: 中
 - Depends on: TDR-027-A、TDR-027-D 已于 2026-11-30 获批（生产发送另需 T158 前所有者完成接收端部署）
@@ -162,7 +162,7 @@ T150-T152、T154、T156、T157 之间没有文件交叠，可以并行；T153 �
 
 ### T157 - 度量接收端（事件端点）
 
-- Status: Ready
+- Status: Needs_Review
 - Gate: 轻量门禁（章程 0.7.0，TDR-027-I），并包含强制安全测试，详见 `plan.md` Quality Gates
 - Size: 小到中
 - Depends on: TDR-027-A 已于 2026-11-30 获批

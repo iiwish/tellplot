@@ -334,14 +334,14 @@ Release与 dist-tag均未执行。
 
 | Task | 批次 | Status | Depends on | Gate |
 | --- | --- | --- | --- | --- |
-| T150 - 表格文本与数值解析 | A | Ready | 无 | 轻量 |
-| T151 - 表格到图表数据与校验管线 | A | Pending | T150 | 轻量 |
-| T152 - 重新导入视图对账 | A | Pending | T151 | 轻量 + 不变量测试 |
-| T153 - 粘贴入口与数据面板 | A | Pending | T152 | 轻量 |
-| T154 - [引擎] PNG 真实倍率离屏渲染 | A | Ready | 无（G1 已批准；`@antv/g` 依赖另需批准） | 完整 |
-| T155 - 高清导出与复制图片 | A | Pending | T153、T154 | 轻量 |
-| T156 - 匿名度量客户端与隐私说明 | A | Ready | 无 | 轻量 |
-| T157 - 度量接收端（事件端点） | A | Ready | 无 | 轻量 + 强制安全测试 |
+| T150 - 表格文本与数值解析 | A | Needs_Review | 无 | 轻量 |
+| T151 - 表格到图表数据与校验管线 | A | Needs_Review | T150 | 轻量 |
+| T152 - 重新导入视图对账 | A | Needs_Review | T151 | 轻量 + 不变量测试 |
+| T153 - 粘贴入口与数据面板 | A | Needs_Review | T152 | 轻量 |
+| T154 - [引擎] PNG 真实倍率离屏渲染 | A | Needs_Review | 无（G1 已批准；`@antv/g` 依赖另需批准） | 完整 |
+| T155 - 高清导出与复制图片 | A | Needs_Review | T153、T154 | 轻量 |
+| T156 - 匿名度量客户端与隐私说明 | A | Needs_Review | 无 | 轻量 |
+| T157 - 度量接收端（事件端点） | A | Needs_Review | 无 | 轻量 + 强制安全测试 |
 | T158 - 批次 A 上线 | A | Pending | T153、T155、T156、T157；所有者外部操作 | 远程闸门 |
 | T159 - 图表文件与库记录 schema | B | Pending | T158 | 轻量 |
 | T160 - 本地存储与自动保存 | B | Pending | T159 | 轻量 |

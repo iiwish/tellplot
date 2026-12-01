@@ -8,6 +8,12 @@ const COMMAND_FEEDBACK = '.tp-command-feedback';
 const MULTI_SELECT_MODIFIER: 'Meta' | 'Control' =
   process.platform === 'darwin' ? 'Meta' : 'Control';
 
+// Every test here runs at least one full axe scan of the workbench. Measured in Firefox, one scan
+// of the default workbench (data panel open) takes about 1.35s idle versus 0.86s for the former
+// usage-panel layout, and 10-25s in the previous Firefox release under matrix load, which leaves
+// no headroom in the default 30s test budget. Assertions are unchanged; only the budget grows.
+test.slow(({ browserName }) => browserName === 'firefox', 'axe scans are slow in Firefox');
+
 async function openEditor(page: Page, mobile = false): Promise<void> {
   await page.setViewportSize(mobile ? { width: 390, height: 844 } : { width: 1440, height: 900 });
   await page.goto('/playground');

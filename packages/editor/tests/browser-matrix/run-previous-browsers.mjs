@@ -163,6 +163,15 @@ async function waitForPreview(url, child) {
   throw new Error(`Vite preview did not become ready at ${url}`);
 }
 
+/**
+ * Online-tool specs (`online-*.spec.ts`) fall under the lightweight gate of the constitution, which
+ * does not require the previous-browser matrix; they also depend on the E2E collector build
+ * environment and the workspace-only telemetry contract, neither of which exists in this fixture.
+ */
+function isExcludedSpec(name) {
+  return name.endsWith('performance.spec.ts') || /(^|\/)online-[^/]*\.spec\.ts$/.test(name);
+}
+
 async function copyFixture(matrix, directory) {
   await mkdir(directory);
   await cp(join(matrix.fixture, 'package.json'), join(directory, 'package.json'));
@@ -170,12 +179,12 @@ async function copyFixture(matrix, directory) {
   const testDirectory = join(directory, 'e2e');
   const sourceFiles = await readdir(ROOT_E2E, { recursive: true });
   const specs = sourceFiles
-    .filter(name => name.endsWith('.spec.ts') && !name.endsWith('performance.spec.ts'))
+    .filter(name => name.endsWith('.spec.ts') && !isExcludedSpec(name))
     .sort();
   assert.ok(specs.length > 0, 'Previous-browser matrix requires root E2E specs');
   await cp(ROOT_E2E, testDirectory, {
     recursive: true,
-    filter: source => !relative(ROOT_E2E, source).endsWith('performance.spec.ts'),
+    filter: source => !isExcludedSpec(relative(ROOT_E2E, source)),
   });
   return specs;
 }
