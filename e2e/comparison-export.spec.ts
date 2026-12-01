@@ -455,6 +455,87 @@ for (const journey of [
   });
 }
 
+interface OffscreenDrawRecord {
+  readonly sourceWidth: number;
+  readonly sourceHeight: number;
+  readonly destinationWidth: number;
+  readonly destinationHeight: number;
+}
+
+/** Records every drawImage whose source is the offscreen G2 PNG canvas. */
+async function recordOffscreenDraws(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const records: OffscreenDrawRecord[] = [];
+    Object.defineProperty(window, '__tellplotOffscreenDraws', { value: records, writable: false });
+    const original: unknown = CanvasRenderingContext2D.prototype.drawImage;
+    Object.defineProperty(CanvasRenderingContext2D.prototype, 'drawImage', {
+      configurable: true,
+      writable: true,
+      value: function drawImage(this: CanvasRenderingContext2D, ...args: unknown[]): unknown {
+        const [source, , , destinationWidth, destinationHeight] = args;
+        if (
+          source instanceof HTMLCanvasElement &&
+          source.closest('[data-tellplot-offscreen-chart="canvas"]') !== null &&
+          typeof destinationWidth === 'number' &&
+          typeof destinationHeight === 'number'
+        ) {
+          records.push({
+            sourceWidth: source.width,
+            sourceHeight: source.height,
+            destinationWidth,
+            destinationHeight,
+          });
+        }
+        if (typeof original !== 'function') {
+          throw new Error('Expected the native drawImage');
+        }
+        return Reflect.apply(original, this, args);
+      },
+    });
+  });
+}
+
+for (const scenario of [
+  { fixture: 'comparison-actual-budget', series: 2 },
+  { fixture: 'comparison-four-series', series: 4 },
+] as const) {
+  test(`${scenario.series}-series comparison 3x PNG renders at max(requested, screen) density`, async ({
+    page,
+  }) => {
+    await recordOffscreenDraws(page);
+    await openComparison(page, scenario.fixture, 'column');
+    const screen = await page.evaluate(() => window.devicePixelRatio);
+    const box = await page.getByTestId('tellplot-chart').boundingBox();
+    expect(box).not.toBeNull();
+    const plot = { width: Math.round(box?.width ?? 0), height: Math.round(box?.height ?? 0) };
+
+    await page.getByRole('button', { name: '导出' }).click();
+    const triple = page.getByRole('menuitemradio', { name: '3x' });
+    await triple.click();
+    await expect(triple).toHaveAttribute('aria-checked', 'true');
+    const download = page.waitForEvent('download');
+    await page.getByRole('menuitem', { name: 'PNG 图像' }).click();
+    const receipt = await inspectPng(page, await readDownload(await download));
+
+    const draws = await page.evaluate(() => [
+      ...(Reflect.get(window, '__tellplotOffscreenDraws') as OffscreenDrawRecord[]),
+    ]);
+    expect(
+      draws.length,
+      'PNG export drew nothing from an offscreen [data-tellplot-offscreen-chart="canvas"] source',
+    ).toBeGreaterThan(0);
+    const density = Math.max(3, Math.ceil(screen));
+    expect(draws.at(-1)).toEqual({
+      sourceWidth: plot.width * density,
+      sourceHeight: plot.height * density,
+      destinationWidth: plot.width * 3,
+      destinationHeight: plot.height * 3,
+    });
+    expect(receipt).toMatchObject({ width: plot.width * 3, height: plot.height * 3 });
+    expect(receipt?.nonwhite).toBeGreaterThan(4500);
+  });
+}
+
 for (const legend of [true, false] as const) {
   test(`legal empty comparison exports real SVG and PNG with legend=${legend}`, async ({
     page,

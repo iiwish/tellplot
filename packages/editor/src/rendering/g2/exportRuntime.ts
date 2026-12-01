@@ -11,9 +11,9 @@ export interface OffscreenG2RenderRequest {
   readonly spec: G2Spec;
   readonly signal?: AbortSignal;
   /**
-   * Backing-store density for the canvas renderer. When omitted G uses the screen
-   * `devicePixelRatio`; PNG export passes its requested ratio so the bitmap is drawn at that
-   * density instead of being upscaled afterwards. Ignored by the SVG renderer.
+   * Requested export ratio for the canvas renderer. When omitted G uses the screen
+   * `devicePixelRatio`; otherwise the backing store uses `offscreenCanvasDensity`, so ratios above
+   * the screen are rendered natively instead of being upscaled afterwards. Ignored by SVG.
    */
   readonly pixelRatio?: number;
 }
@@ -65,22 +65,37 @@ function waitWithAbort<Result>(
 }
 
 /**
- * Applies the requested density through G's own canvas configuration. G2 creates its G canvas
- * synchronously at the start of `render()`, and the first frame is drawn only after the canvas is
- * ready, so the resize lands before anything is painted. The ratio is normalized like G's own
- * constructor (integer, at least 1); a fractional request is rendered denser and then downsampled.
+ * Offscreen backing-store density: the requested export ratio, but never below the screen density
+ * G would otherwise pick. Above the screen ratio the bitmap is drawn natively instead of upscaled;
+ * at or below it the export keeps G's default supersampled render that is then reduced. Both are
+ * normalized like G's own constructor (integer, at least 1).
+ */
+export function offscreenCanvasDensity(pixelRatio: number, screenPixelRatio: number): number {
+  const screen = Number.isFinite(screenPixelRatio) ? screenPixelRatio : 1;
+  return Math.max(1, Math.ceil(pixelRatio), Math.ceil(screen));
+}
+
+/**
+ * Applies the density through G's own canvas configuration. G2 creates its G canvas synchronously
+ * at the start of `render()`, and the first frame is drawn only after the canvas is ready, so the
+ * resize lands before anything is painted.
+ *
+ * This relies on G internals keeping object identity: `Canvas.getConfig()` returns the same config
+ * object that `Canvas2DContextService.resize` reads `devicePixelRatio` from when it sizes the
+ * backing store. When upgrading G2/G, the e2e offscreen source-size assertions in
+ * `e2e/export.spec.ts` and `e2e/comparison-export.spec.ts` guard this contract.
  */
 function applyCanvasPixelRatio(
   chart: G2Chart,
   width: number,
   height: number,
-  pixelRatio: number,
+  density: number,
 ): void {
   const canvas = chart.getContext().canvas;
   if (canvas === undefined) {
     throw new Error('Offscreen canvas is unavailable.');
   }
-  canvas.getConfig().devicePixelRatio = Math.max(1, Math.ceil(pixelRatio));
+  canvas.getConfig().devicePixelRatio = density;
   canvas.resize(width, height);
 }
 
@@ -131,7 +146,15 @@ export async function withOffscreenG2Render<Result>(
     if (request.renderer === 'canvas' && request.pixelRatio !== undefined) {
       // Keep a failed density setup from leaving the render promise unobserved.
       void rendering.catch(() => undefined);
-      applyCanvasPixelRatio(chart, request.width, request.height, request.pixelRatio);
+      applyCanvasPixelRatio(
+        chart,
+        request.width,
+        request.height,
+        offscreenCanvasDensity(
+          request.pixelRatio,
+          request.ownerDocument.defaultView?.devicePixelRatio ?? 1,
+        ),
+      );
     }
     await waitWithAbort(rendering, request.signal);
     throwIfAborted(request.signal);

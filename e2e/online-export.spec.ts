@@ -122,7 +122,17 @@ test('SVG export stays available and uses the chart name', async ({ page }) => {
   expect((await readDownload(download)).toString('utf8')).toContain('<svg');
 });
 
-test('copy image writes image/png to the clipboard', async ({ page, context, baseURL }) => {
+test('copy image writes image/png to the clipboard', async ({
+  page,
+  context,
+  baseURL,
+  browserName,
+}) => {
+  test.skip(
+    browserName !== 'chromium',
+    'Only Chromium lets Playwright grant clipboard-read to read the image back; the fallback ' +
+      'panel tests below run in every browser.',
+  );
   await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: baseURL });
   await openWorkbench(page);
   await openExportMenu(page);

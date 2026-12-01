@@ -21,23 +21,56 @@ const WHITELISTED_EVENTS: readonly string[] = TELEMETRY_EVENT_NAMES;
 const MULTI_SELECT_MODIFIER: 'Meta' | 'Control' =
   process.platform === 'darwin' ? 'Meta' : 'Control';
 
+const ANONYMOUS_ID_KEY = 'tellplot.telemetry.anonymousId';
+const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u;
+
 interface Capture {
+  /** Request bodies sent to the collector; `''` when Playwright cannot expose the beacon body. */
   readonly bodies: string[];
+  readonly contentTypes: string[];
+  /**
+   * Every request the browser issued to the collector, including beacons sent while a page unloads:
+   * Chromium does not pass those through `context.route`, so this is the authoritative count.
+   */
+  readonly requests: string[];
   readonly unexpected: string[];
 }
 
+/**
+ * Playwright's WebKit does not expose `sendBeacon` request bodies (`postDataBuffer()` is empty), so
+ * on WebKit the tests observe the request itself, its content type and the stored identifier.
+ */
+function bodiesObservable(browserName: string): boolean {
+  return browserName !== 'webkit';
+}
+
+async function storedAnonymousId(page: Page): Promise<string | null> {
+  return page.evaluate(key => window.localStorage.getItem(key), ANONYMOUS_ID_KEY);
+}
+
 async function interceptAll(context: BrowserContext): Promise<Capture> {
-  const capture: Capture = { bodies: [], unexpected: [] };
+  const capture: Capture = { bodies: [], contentTypes: [], requests: [], unexpected: [] };
+  context.on('request', request => {
+    if (new URL(request.url()).hostname === new URL(COLLECTOR_ENDPOINT).hostname) {
+      capture.requests.push(request.url());
+    }
+  });
   await context.route('**/*', async route => {
     const request = route.request();
     const url = new URL(request.url());
     if (request.url() === COLLECTOR_ENDPOINT) {
-      capture.bodies.push(request.postData() ?? '');
+      capture.bodies.push(request.postDataBuffer()?.toString('utf8') ?? '');
+      capture.contentTypes.push((await request.allHeaders())['content-type'] ?? '');
       await route.fulfill({ status: 204 });
       return;
     }
     if (url.origin === PRODUCTION_ORIGIN) {
-      const response = await route.fetch({ url: `${LOCAL_ORIGIN}${url.pathname}${url.search}` });
+      // Firefox keeps the original Host header on a redirected fetch; Vite preview rejects
+      // unknown hosts with 403, so address the local server explicitly.
+      const response = await route.fetch({
+        url: `${LOCAL_ORIGIN}${url.pathname}${url.search}`,
+        headers: { ...request.headers(), host: new URL(LOCAL_ORIGIN).host },
+      });
       await route.fulfill({ response });
       return;
     }
@@ -78,6 +111,7 @@ async function waitPastFlush(page: Page): Promise<void> {
 
 test.describe('online tool anonymous telemetry', () => {
   test('shows the notice before the first batch and sends only whitelisted fields', async ({
+    browserName,
     context,
     page,
   }) => {
@@ -94,12 +128,15 @@ test.describe('online tool anonymous telemetry', () => {
     expect(capture.bodies).toHaveLength(0);
 
     await expect.poll(() => capture.bodies.length, { timeout: FLUSH_WAIT_MS }).toBe(1);
-    const batch = parseBatch(capture.bodies[0] ?? '');
-    expect(batch.anonymousId).toMatch(
-      /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u,
-    );
-    expect(batch.appVersion).toBe('e2e0000');
-    expect(batch.events).toEqual([{ event: 'workbench_opened', props: {} }]);
+    expect(capture.contentTypes[0]).toMatch(/^text\/plain\b/u);
+    const storedId = await storedAnonymousId(page);
+    expect(storedId).toMatch(UUID_V4);
+    if (bodiesObservable(browserName)) {
+      const batch = parseBatch(capture.bodies[0] ?? '');
+      expect(batch.anonymousId).toBe(storedId);
+      expect(batch.appVersion).toBe('e2e0000');
+      expect(batch.events).toEqual([{ event: 'workbench_opened', props: {} }]);
+    }
     expect(capture.unexpected).toEqual([]);
 
     await notice.getByRole('button', { name: '知道了' }).click();
@@ -123,36 +160,48 @@ test.describe('online tool anonymous telemetry', () => {
     await waitPastFlush(page);
 
     expect(capture.bodies).toEqual([]);
+    expect(capture.requests).toEqual([]);
     expect(capture.unexpected).toEqual([]);
   });
 
   test('turns statistics off and resets the identifier on the privacy page', async ({
+    browserName,
     context,
     page,
   }) => {
     const capture = await interceptAll(context);
     await openWorkbench(page);
     await expect.poll(() => capture.bodies.length, { timeout: FLUSH_WAIT_MS }).toBe(1);
-    const firstId = parseBatch(capture.bodies[0] ?? '').anonymousId;
+    const firstId = await storedAnonymousId(page);
+    expect(firstId).toMatch(UUID_V4);
 
     await page.goto(`${PRODUCTION_ORIGIN}/privacy`);
     await expect(page.getByTestId('telemetry-status')).toHaveText('使用统计：已开启');
     await page.getByRole('button', { name: '重置匿名标识' }).click();
     await expect(page.getByRole('status')).toContainText('已重置匿名标识');
+    expect(await storedAnonymousId(page)).toBeNull();
 
     await openWorkbench(page);
     await expect.poll(() => capture.bodies.length, { timeout: FLUSH_WAIT_MS }).toBe(2);
-    expect(parseBatch(capture.bodies[1] ?? '').anonymousId).not.toBe(firstId);
+    const secondId = await storedAnonymousId(page);
+    expect(secondId).toMatch(UUID_V4);
+    expect(secondId).not.toBe(firstId);
+    if (bodiesObservable(browserName)) {
+      expect(parseBatch(capture.bodies[0] ?? '').anonymousId).toBe(firstId);
+      expect(parseBatch(capture.bodies[1] ?? '').anonymousId).toBe(secondId);
+    }
 
     await page.goto(`${PRODUCTION_ORIGIN}/privacy`);
     await page.getByRole('button', { name: '关闭使用统计' }).click();
     await expect(page.getByTestId('telemetry-status')).toHaveText('使用统计：已关闭');
+    expect(await storedAnonymousId(page)).toBeNull();
     await page.reload();
     await expect(page.getByTestId('telemetry-status')).toHaveText('使用统计：已关闭');
 
     await openWorkbench(page);
     await waitPastFlush(page);
     expect(capture.bodies).toHaveLength(2);
+    expect(capture.requests).toHaveLength(2);
     expect(capture.unexpected).toEqual([]);
   });
 
@@ -173,6 +222,7 @@ test.describe('online tool anonymous telemetry', () => {
     await page.goto(`${PRODUCTION_ORIGIN}/privacy`);
     await expect(page.getByTestId('telemetry-status')).toContainText('全局隐私控制');
     expect(capture.bodies).toEqual([]);
+    expect(capture.requests).toEqual([]);
   });
 
   test('never sends from a non-production origin', async ({ context, page }) => {
@@ -182,6 +232,7 @@ test.describe('online tool anonymous telemetry', () => {
     await waitPastFlush(page);
 
     expect(capture.bodies).toEqual([]);
+    expect(capture.requests).toEqual([]);
     expect(capture.unexpected).toEqual([]);
   });
 
@@ -204,12 +255,21 @@ test.describe('online tool anonymous telemetry', () => {
   });
 
   test('never sends amounts, names or notes after a paste, edit and export session', async ({
+    browserName,
     context,
     page,
   }) => {
-    await context.grantPermissions(['clipboard-read', 'clipboard-write'], {
-      origin: PRODUCTION_ORIGIN,
-    });
+    test.skip(
+      !bodiesObservable(browserName),
+      'Playwright WebKit does not expose sendBeacon bodies; content is asserted on Chromium and Firefox.',
+    );
+    // Only Chromium lets Playwright grant clipboard permissions; elsewhere the copy step is skipped.
+    const canCopy = browserName === 'chromium';
+    if (canCopy) {
+      await context.grantPermissions(['clipboard-read', 'clipboard-write'], {
+        origin: PRODUCTION_ORIGIN,
+      });
+    }
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const capture = await interceptAll(context);
     const rows = [
@@ -241,9 +301,16 @@ test.describe('online tool anonymous telemetry', () => {
       (element, value) => {
         const data = new DataTransfer();
         data.setData('text/plain', value);
-        element.dispatchEvent(
-          new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }),
-        );
+        const event = new ClipboardEvent('paste', {
+          clipboardData: data,
+          bubbles: true,
+          cancelable: true,
+        });
+        // Firefox ignores `clipboardData` passed to the constructor of a synthetic event.
+        if (event.clipboardData?.getData('text/plain') !== value) {
+          Object.defineProperty(event, 'clipboardData', { value: data });
+        }
+        element.dispatchEvent(event);
       },
       rows.map(row => row.join('\t')).join('\r\n'),
     );
@@ -277,27 +344,36 @@ test.describe('online tool anonymous telemetry', () => {
       await page.getByRole('menuitem', { name }).click();
       await download;
     }
-    await page.getByRole('button', { name: '导出' }).click();
-    await page.getByRole('menuitem', { name: '复制图片' }).click();
-    await expect(page.getByRole('status', { name: '文件状态' })).toHaveAttribute(
-      'data-status',
-      'IMAGE_COPIED',
-    );
+    if (canCopy) {
+      await page.getByRole('button', { name: '导出' }).click();
+      await page.getByRole('menuitem', { name: '复制图片' }).click();
+      await expect(page.getByRole('status', { name: '文件状态' })).toHaveAttribute(
+        'data-status',
+        'IMAGE_COPIED',
+      );
+    }
 
+    // Wait for the timed flush while the page is alive: a beacon sent during unload is not routed
+    // (and therefore not inspectable) in Chromium.
+    const expectedCount = canCopy ? 6 : 5;
+    await expect
+      .poll(() => capture.bodies.flatMap(body => parseBatch(body).events).length, {
+        timeout: FLUSH_WAIT_MS,
+      })
+      .toBe(expectedCount);
     await page.goto('about:blank');
-    await expect.poll(() => capture.bodies.length, { timeout: FLUSH_WAIT_MS }).toBeGreaterThan(0);
+    expect(capture.requests).toHaveLength(capture.bodies.length);
 
     const events = capture.bodies.flatMap(body => parseBatch(body).events);
     for (const event of events) {
       expect(WHITELISTED_EVENTS).toContain(event.event);
     }
+    const exportFormats = canCopy ? ['png', 'svg', 'copy'] : ['png', 'svg'];
     expect(events.map(event => event.event)).toEqual([
       'workbench_opened',
       'chart_created',
       'view_edited',
-      'exported',
-      'exported',
-      'exported',
+      ...exportFormats.map(() => 'exported'),
     ]);
     expect(events[1]?.props).toEqual({
       source: 'paste',
@@ -307,7 +383,7 @@ test.describe('online tool anonymous telemetry', () => {
       first: true,
       elapsed: '<30s',
     });
-    expect(events.slice(3).map(event => event.props['format'])).toEqual(['png', 'svg', 'copy']);
+    expect(events.slice(3).map(event => event.props['format'])).toEqual(exportFormats);
     for (const body of capture.bodies) {
       for (const text of sensitive) {
         expect(body).not.toContain(text);

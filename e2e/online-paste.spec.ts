@@ -30,16 +30,27 @@ function dataPanel(page: Page): Locator {
   return page.getByRole('region', { name: '数据' });
 }
 
-/** Dispatches a real paste event carrying only `text/plain`, as Excel/WPS selections do. */
+/**
+ * Dispatches a paste event carrying only `text/plain`, as Excel/WPS selections do. This avoids the
+ * shared OS pasteboard (WebKit and Firefox write to it), so parallel workers cannot interfere.
+ * Firefox ignores the `clipboardData` constructor option of script-created events, so the data is
+ * attached as an own property there. Real keyboard paste is covered by a dedicated test.
+ */
 async function paste(page: Page, text: string): Promise<void> {
   await dataPanel(page)
     .getByRole('textbox', { name: '粘贴表格数据' })
     .evaluate((element, value) => {
       const data = new DataTransfer();
       data.setData('text/plain', value);
-      element.dispatchEvent(
-        new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }),
-      );
+      const event = new ClipboardEvent('paste', {
+        clipboardData: data,
+        bubbles: true,
+        cancelable: true,
+      });
+      if (event.clipboardData?.getData('text/plain') !== value) {
+        Object.defineProperty(event, 'clipboardData', { value: data });
+      }
+      element.dispatchEvent(event);
     }, text);
 }
 
@@ -79,6 +90,35 @@ test('pasting a waterfall table draws the chart without opening any documentatio
   );
   // Regression signal only (SC-012 is measured in production): paste-to-chart stays well below 60s.
   expect(Date.now() - started).toBeLessThan(60_000);
+});
+
+test('a real keyboard copy and paste reaches the import pipeline', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(
+    browserName !== 'chromium',
+    'Firefox and WebKit write to the shared macOS pasteboard, so a real copy/paste would race with ' +
+      'parallel workers and overwrite the user clipboard; real paste was verified manually there.',
+  );
+  await openWorkbench(page);
+  await page.evaluate(value => {
+    const source = document.createElement('textarea');
+    source.id = 'e2e-copy-source';
+    source.value = value;
+    document.body.append(source);
+  }, WATERFALL);
+  const modifier = process.platform === 'darwin' ? 'Meta' : 'Control';
+  await page.locator('#e2e-copy-source').focus();
+  await page.keyboard.press(`${modifier}+A`);
+  await page.keyboard.press(`${modifier}+C`);
+  await dataPanel(page).getByRole('textbox', { name: '粘贴表格数据' }).focus();
+  await page.keyboard.press(`${modifier}+V`);
+  await expect(page.getByRole('status', { name: '文件状态' })).toHaveAttribute(
+    'data-status',
+    'CHART_CREATED',
+  );
+  await expect(page.getByRole('treeitem', { name: /运输费用/ })).toBeVisible();
 });
 
 test('pasting a four-series table draws a multi-series column chart', async ({ page }) => {

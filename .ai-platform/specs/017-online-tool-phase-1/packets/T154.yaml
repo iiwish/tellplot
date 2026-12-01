@@ -65,6 +65,7 @@ execution_constraints:
     - packages/editor/src/rendering/g2/exportRuntime.ts
     - packages/editor/tests/**
     - e2e/export.spec.ts
+    - e2e/comparison-export.spec.ts
     - CHANGELOG.md
     - .ai-platform/evidence/T154/**
     - .ai-platform/specs/017-online-tool-phase-1/packets/T154.yaml
@@ -76,6 +77,7 @@ tdd_plan:
     - In Chromium with devicePixelRatio 1, a 3x export copies a 672x596 offscreen backing store into a 2016x1788 output.
   green:
     - Set the G canvas devicePixelRatio and resize right after render() creates it and before the first frame.
+    - Review fix uses density max(1, ceil(pixelRatio), ceil(devicePixelRatio)); output size stays round(logical x ratio).
   refactor:
     - Keep the density option internal to OffscreenG2RenderRequest; fail closed when no canvas exists.
 
@@ -106,3 +108,9 @@ review_contract:
     - bug_and_code_quality
     - qa_acceptance
   pass_condition: Critical 0, High 0, Medium 0 unresolved
+  result:
+    initial_commit: 769ee0b
+    spec_compliance: passed
+    bug_and_code_quality: passed with 4 Low
+    qa_acceptance: 1 High fixed (3x e2e asserted devicePixelRatio 1, failing on WebKit deviceScaleFactor 2)
+    review_fix_status: uncommitted in worktree; awaiting goal-level matrix

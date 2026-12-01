@@ -10,7 +10,7 @@ import {
   type TestInfo,
 } from '@playwright/test';
 
-import { activateInspectorPanel } from './editorPanels';
+import { activateInspectorPanel, closeWorkbenchSidePanels } from './editorPanels';
 
 const EDITOR = '[data-tellplot="editor"]';
 const PALETTE = ['#0072B2', '#D55E00', '#009E73', '#CC79A7'] as const;
@@ -337,15 +337,7 @@ async function openFamily(
   };
   await input.fill(JSON.stringify(config, null, 2));
   await expect(page.getByRole('status', { name: '图表配置状态' })).toContainText('LIVE_SYNCED');
-  const closeUsage = page.getByRole('button', { name: '关闭使用说明' });
-  if (await closeUsage.isVisible()) {
-    await closeUsage.click();
-  } else {
-    const usageToggle = page.getByRole('button', { name: '隐藏使用代码' });
-    if (await usageToggle.isVisible()) {
-      await usageToggle.click();
-    }
-  }
+  await closeWorkbenchSidePanels(page);
   await expect(page.getByTestId('tellplot-chart-stage')).toHaveAttribute(
     'data-render-state',
     'ready',

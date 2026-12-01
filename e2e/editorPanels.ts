@@ -56,3 +56,18 @@ export async function showUsageGuide(page: Page): Promise<void> {
   }
   await expect(page.getByRole('textbox', { name: 'TellPlot 图表配置' })).toBeVisible();
 }
+
+/**
+ * Closes the workbench side column (usage code or data panel) so the chart uses the full width,
+ * the layout that responsive measurements were written for.
+ */
+export async function closeWorkbenchSidePanels(page: Page): Promise<void> {
+  for (const name of ['关闭使用说明', '隐藏使用代码', '隐藏数据面板']) {
+    const button = page.getByRole('button', { name, exact: true });
+    if (await button.isVisible()) {
+      await button.click();
+    }
+  }
+  await expect(page.getByRole('region', { name: '数据' })).toHaveCount(0);
+  await expect(page.getByRole('textbox', { name: 'TellPlot 图表配置' })).toHaveCount(0);
+}

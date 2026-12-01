@@ -1,7 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { loadG2ChartConstructor } from '../../../src/rendering/g2/chartRuntime';
-import { withOffscreenG2Render } from '../../../src/rendering/g2/exportRuntime';
+import {
+  offscreenCanvasDensity,
+  withOffscreenG2Render,
+} from '../../../src/rendering/g2/exportRuntime';
 
 const g2Mock = vi.hoisted(() => {
   class Chart {
@@ -60,6 +63,25 @@ beforeEach(() => {
   g2Mock.Chart.renderPromise = undefined;
   g2Mock.Chart.canvasMissing = false;
   document.body.replaceChildren();
+});
+
+describe('offscreen canvas density', () => {
+  it.each([
+    { pixelRatio: 1, screen: 1, density: 1 },
+    { pixelRatio: 1.5, screen: 1, density: 2 },
+    { pixelRatio: 3, screen: 1, density: 3 },
+    { pixelRatio: 1, screen: 2, density: 2 },
+    { pixelRatio: 2, screen: 2, density: 2 },
+    { pixelRatio: 3, screen: 2, density: 3 },
+    { pixelRatio: 2, screen: 2.5, density: 3 },
+    { pixelRatio: 1, screen: 0.5, density: 1 },
+    { pixelRatio: 2, screen: Number.NaN, density: 2 },
+  ])(
+    'renders $pixelRatio x on a $screen x screen at density $density',
+    ({ pixelRatio, screen, density }) => {
+      expect(offscreenCanvasDensity(pixelRatio, screen)).toBe(density);
+    },
+  );
 });
 
 describe('offscreen G2 export runtime', () => {
@@ -269,6 +291,59 @@ describe('offscreen G2 export runtime', () => {
 
     expect(reader).not.toHaveBeenCalled();
     expect(g2Mock.Chart.instances[0]?.destroy).toHaveBeenCalledOnce();
+    expect(document.body.querySelector('[data-tellplot-offscreen-chart]')).toBeNull();
+  });
+
+  it('keeps the supersampled screen density when the request is below the screen ratio', async () => {
+    const screen = document.implementation.createHTMLDocument('screen');
+    Object.defineProperty(screen, 'defaultView', {
+      value: { devicePixelRatio: 2 },
+    });
+    await withOffscreenG2Render(
+      {
+        ownerDocument: screen,
+        parent: document.body,
+        renderer: 'canvas',
+        width: 400,
+        height: 240,
+        spec: { type: 'interval' },
+        pixelRatio: 1,
+      },
+      () => undefined,
+    );
+
+    expect(g2Mock.Chart.instances[0]?.resizes).toEqual([
+      { devicePixelRatio: 2, width: 400, height: 240 },
+    ]);
+  });
+
+  it('releases the chart and host once when abort follows the density resize', async () => {
+    g2Mock.Chart.renderPromise = new Promise(() => undefined);
+    const controller = new AbortController();
+    const reason = new Error('abort after resize');
+    const reader = vi.fn(() => undefined);
+    const pending = withOffscreenG2Render(
+      {
+        ownerDocument: document,
+        parent: document.body,
+        renderer: 'canvas',
+        width: 640,
+        height: 360,
+        spec: { type: 'interval' },
+        pixelRatio: 3,
+        signal: controller.signal,
+      },
+      reader,
+    );
+    const rejected = expect(pending).rejects.toBe(reason);
+
+    await vi.waitFor(() => expect(g2Mock.Chart.instances[0]?.resize).toHaveBeenCalledOnce());
+    const chart = g2Mock.Chart.instances[0];
+    controller.abort(reason);
+
+    await rejected;
+    expect(reader).not.toHaveBeenCalled();
+    expect(chart?.destroy).toHaveBeenCalledOnce();
     expect(document.body.querySelector('[data-tellplot-offscreen-chart]')).toBeNull();
   });
 });
