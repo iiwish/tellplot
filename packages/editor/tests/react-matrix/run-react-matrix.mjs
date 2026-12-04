@@ -57,8 +57,12 @@ const FRAMEWORK_MATRIX = [
 ];
 const VITE_CONFIG = `import { defineConfig } from 'vite';
 
+// The g2-runtime group has no maxSize on purpose: size-splitting G2 together with its
+// freshly resolved transitive dependencies produced chunks that import each other, and
+// a chunk then read a binding before its owner chunk had initialised it.
 export default defineConfig({
   build: {
+    chunkSizeWarningLimit: 1_500,
     rolldownOptions: {
       output: {
         codeSplitting: {
@@ -68,7 +72,6 @@ export default defineConfig({
               test: /node_modules[\\\\/]@antv[\\\\/]g2[\\\\/]/,
               priority: 10,
               minSize: 96 * 1024,
-              maxSize: 1_300 * 1024,
             },
           ],
         },
