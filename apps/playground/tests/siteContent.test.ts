@@ -3,6 +3,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
 import { DocsPage } from '../src/DocsPage';
+import { PrivacyPage } from '../src/PrivacyPage';
+import { SiteFooter } from '../src/SiteFooter';
 import {
   DEFAULT_SHOWCASE_EXAMPLE_ID,
   EXAMPLE_CATALOG,
@@ -142,6 +144,8 @@ describe('playground website routes', () => {
     ['https://tellplot.dev/examples', 'examples'],
     ['https://tellplot.dev/docs', 'docs'],
     ['https://tellplot.dev/playground?fixture=categorical-bar', 'playground'],
+    ['https://tellplot.dev/privacy', 'privacy'],
+    ['https://tellplot.dev/privacy/', 'privacy'],
     ['https://tellplot.dev/not-found', 'not-found'],
   ] as const)('resolves %s as %s', (href, expected) => {
     expect(resolveSiteRoute(new URL(href)).page).toBe(expected);
@@ -152,15 +156,53 @@ describe('playground website routes', () => {
     expect(siteTitleForRoute({ page: 'examples' })).toContain('示例');
     expect(siteTitleForRoute({ page: 'docs' })).toContain('文档');
     expect(siteTitleForRoute({ page: 'playground' })).toContain('在线编辑');
+    expect(siteTitleForRoute({ page: 'privacy' })).toBe('隐私说明 | TellPlot');
     expect(siteTitleForRoute({ page: 'not-found' })).toContain('页面不存在');
   });
 
   it('provides canonical production metadata for every indexable route', () => {
     expect(SITE_ORIGIN).toBe('https://tellplot.com');
-    expect(Object.keys(SITE_METADATA)).toEqual(['home', 'examples', 'docs', 'playground']);
+    expect(Object.keys(SITE_METADATA)).toEqual([
+      'home',
+      'examples',
+      'docs',
+      'playground',
+      'privacy',
+    ]);
+    expect(siteMetadataForPage('privacy').canonicalUrl).toBe('https://tellplot.com/privacy');
     expect(siteMetadataForPage('home').canonicalUrl).toBe('https://tellplot.com/');
     expect(siteMetadataForPage('examples').canonicalUrl).toBe('https://tellplot.com/examples');
     expect(siteMetadataForPage('docs').title).toContain('文档');
     expect(siteMetadataForPage('playground').description).toContain('实时编辑');
+  });
+});
+
+describe('playground privacy page', () => {
+  const markup = renderToStaticMarkup(createElement(PrivacyPage));
+
+  it('explains what is and is not collected and how long events are kept', () => {
+    expect(markup).toContain('<h1 id="privacy-title">隐私说明</h1>');
+    expect(markup).toContain('收集什么');
+    expect(markup).toContain('不收集什么');
+    expect(markup).toContain('金额、项目名称、标签、序列名称、注释');
+    expect(markup).toContain('保存 180 天后自动删除');
+  });
+
+  it('offers turning statistics off and resetting the anonymous identifier', () => {
+    expect(markup).toContain('关闭统计与重置标识');
+    expect(markup).toContain('重置匿名标识');
+    expect(markup).toContain('全局隐私控制');
+  });
+
+  it('uses only the public GitHub channels and warns against posting personal details', () => {
+    expect(markup).toContain('href="https://github.com/iiwish/tellplot/issues"');
+    expect(markup).toContain('href="https://github.com/iiwish/tellplot/discussions"');
+    expect(markup).toContain('不另设联系邮箱');
+    expect(markup).toContain('请不要在其中写出邮箱地址、金额、业务名称');
+    expect(markup).not.toMatch(/mailto:|@[a-z0-9-]+\.[a-z]/iu);
+  });
+
+  it('links the privacy page from the site footer', () => {
+    expect(renderToStaticMarkup(createElement(SiteFooter))).toContain('href="/privacy"');
   });
 });

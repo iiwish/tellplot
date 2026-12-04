@@ -5,9 +5,12 @@ import { ExampleWorkbench } from './ExampleWorkbench';
 import { ExamplesPage } from './ExamplesPage';
 import { HomePage } from './HomePage';
 import { NotFoundPage } from './NotFoundPage';
+import { PrivacyPage } from './PrivacyPage';
 import { SiteHeader } from './SiteHeader';
 import { SITE_ORIGIN, siteMetadataForPage } from './siteMetadata';
 import { resolveSiteRoute, siteDescriptionForRoute, siteTitleForRoute } from './siteRouting';
+import { createWorkbenchTelemetryEvents, track } from './telemetry';
+import { TelemetryNotice, useTelemetryNoticeVisible } from './telemetry/TelemetryNotice';
 
 function currentLocationKey(): string {
   return `${window.location.pathname}${window.location.search}${window.location.hash}`;
@@ -23,6 +26,16 @@ export function App(): React.JSX.Element {
     () => resolveSiteRoute(new URL(locationKey, window.location.origin)),
     [locationKey],
   );
+
+  const noticeVisible = useTelemetryNoticeVisible();
+  // One adapter per mounted workbench (it is keyed by the location), so `view_edited` stays per chart.
+  const workbenchEvents = useMemo(() => createWorkbenchTelemetryEvents(locationKey), [locationKey]);
+
+  useEffect(() => {
+    if (route.page === 'playground') {
+      track('workbench_opened');
+    }
+  }, [route.page]);
 
   useEffect(() => {
     const updateLocation = (): void => setLocationKey(currentLocationKey());
@@ -77,14 +90,31 @@ export function App(): React.JSX.Element {
   };
 
   return (
-    <div className="site-app" data-route={route.page}>
-      <SiteHeader key={route.page} page={route.page} onNavigate={navigate} />
+    <div
+      className="site-app"
+      data-route={route.page}
+      data-telemetry-notice={route.page === 'playground' && noticeVisible ? 'visible' : undefined}
+    >
+      <SiteHeader
+        key={route.page}
+        page={route.page}
+        onNavigate={navigate}
+        notice={
+          route.page === 'playground' && noticeVisible ? (
+            <TelemetryNotice variant="header" onNavigate={navigate} />
+          ) : undefined
+        }
+      />
+      {route.page === 'playground' ? (
+        <TelemetryNotice variant="inline" onNavigate={navigate} />
+      ) : null}
       {route.page === 'home' ? <HomePage /> : null}
       {route.page === 'examples' ? <ExamplesPage onNavigate={navigate} /> : null}
       {route.page === 'docs' ? <DocsPage onNavigate={navigate} /> : null}
       {route.page === 'playground' ? (
-        <ExampleWorkbench key={locationKey} onNavigate={navigate} />
+        <ExampleWorkbench key={locationKey} onNavigate={navigate} events={workbenchEvents} />
       ) : null}
+      {route.page === 'privacy' ? <PrivacyPage /> : null}
       {route.page === 'not-found' ? <NotFoundPage onNavigate={navigate} /> : null}
     </div>
   );

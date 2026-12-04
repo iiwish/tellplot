@@ -856,7 +856,7 @@ test('200-item chart keeps pointer feedback outside React and meets commit p95',
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/playground?fixture=performance');
   await expect(page.locator(`${EDITOR}[data-editor-state="ready"]`)).toBeVisible();
-  await page.getByRole('button', { name: '隐藏使用代码' }).click();
+  await page.getByRole('button', { name: '隐藏数据面板' }).click();
 
   const handles = page.locator('[data-node-kind="contribution"] button[aria-label^="拖动 "]');
   await expect(handles).toHaveCount(200);
@@ -1012,7 +1012,7 @@ test('200-item categorical G2 chart keeps direct feedback outside React and meet
   await expect(
     page.locator(`${EDITOR}[data-editor-state="ready"][data-chart-type="column"]`),
   ).toBeVisible();
-  await page.getByRole('button', { name: '隐藏使用代码' }).click();
+  await page.getByRole('button', { name: '隐藏数据面板' }).click();
 
   const handles = page.locator('[data-node-kind="contribution"] button[aria-label^="拖动 "]');
   await expect(handles).toHaveCount(200);
@@ -1162,7 +1162,7 @@ test('200x2 comparison records keyboard and direct commit-to-painted-frame p95',
   await expect(
     page.locator(`${EDITOR}[data-editor-state="ready"][data-chart-type="column"]`),
   ).toBeVisible();
-  await page.getByRole('button', { name: '隐藏使用代码' }).click();
+  await page.getByRole('button', { name: '隐藏数据面板' }).click();
 
   const handles = page.locator('[role="treeitem"][aria-level="1"] button[aria-label^="拖动 "]');
   await expect(handles).toHaveCount(200);

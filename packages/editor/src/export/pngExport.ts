@@ -168,7 +168,15 @@ export async function exportPngCanvas(
       throw error;
     }
     throw exportError('EXPORT_FAILED', '/export/png');
+  } finally {
+    releaseBitmap(output);
   }
+}
+
+/** Drops a canvas backing store early; the encoded Blob and numeric result do not reference it. */
+function releaseBitmap(canvas: HTMLCanvasElement): void {
+  canvas.width = 0;
+  canvas.height = 0;
 }
 
 export async function exportPngChart(
@@ -188,6 +196,7 @@ export async function exportPngChart(
         ownerDocument: request.ownerDocument,
         parent: body,
         renderer: 'canvas',
+        pixelRatio: options.pixelRatio,
         ...(request.signal === undefined ? {} : { signal: request.signal }),
         width,
         height,
@@ -231,13 +240,17 @@ export async function exportPngChart(
                 groupRegions: request.groupRegions,
               }),
       },
-      host => {
+      async host => {
         const canvas = host.querySelector('canvas');
         const ownerWindow = request.ownerDocument.defaultView;
         if (ownerWindow === null || !(canvas instanceof ownerWindow.HTMLCanvasElement)) {
           throw exportError('EXPORT_FAILED', '/export/png');
         }
-        return exportPngCanvas(canvas, options);
+        try {
+          return await exportPngCanvas(canvas, options);
+        } finally {
+          releaseBitmap(canvas);
+        }
       },
     );
   } catch (error) {

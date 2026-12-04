@@ -2,13 +2,14 @@
 
 ## Metadata
 
-- Version: 0.16.0
+- Version: 0.17.0
 - Status: Confirmed
-- Last updated: 2026-08-31
+- Last updated: 2026-11-30
 - Approval: TDR-001 至 TDR-024 的有效决策已按既有记录确认；用户于 2026-08-12 批准 G003 产品范围、
   精确 breaking public contract、TDR-025、technical plan 与 T135-T141 work graph；用户于 2026-08-28
   批准 TDR-026、G003-R1 Technical Plan 与 T142-T145 Work Graph；用户于2026-08-31完成 G003-R2A、
-  G003-R2B与 T146-T149目标级验收
+  G003-R2B与 T146-T149目标级验收；用户于 2026-11-30 批准 TDR-027（除 TDR-027-I 外各子项）及其对 TDR-024
+  的 CSP 修订
 
 ## Decision Context
 
@@ -330,6 +331,9 @@ TellPlot 需要在财务正确性、直接操作体验和可嵌入性之间取�
 ## TDR-024 官网生产托管与 DNS
 
 - Status: Confirmed
+- Amended by: TDR-027-A（用户于 2026-11-30 批准）。网站仍为纯静态托管、不引入 Serverless Function 或数据库；
+  CSP `connect-src` 由 `'self'` 扩展为同时允许独立接收端源 `https://api.tellplot.com`（Cloudflare Worker + D1，
+  不属于网站工程）；新增 `/privacy` 客户端路由，按本 TDR 的 Routing 规则生成 HTML shell 与 fallback。
 - Hosting: `apps/playground` 继续作为 React/Vite 官网源码，生产静态产物部署到 Vercel；不引入 SSR、
   Serverless Function、数据库或第二个网站工程。Vercel 项目根目录固定为仓库根目录，构建命令只选择
   `@tellplot/playground`，产物目录为 `apps/playground/dist`。
@@ -559,6 +563,199 @@ ref `origin/main` 两个 README commits；G003-R1 未获得 remote freshness、G
 - T142 只有在 G003/T135-T141 `Accepted` 且 TDR-026/plan/work graph `Confirmed` 后才可进入 `Ready`。
 - 完成 G003-R1 不构成 Git handoff、tag、npm publish、GitHub Release 或 production authorization。
 
+## TDR-027 G009 在线工具第一阶段技术决策
+
+- Status: Confirmed（用户于 2026-11-30 明确批准 A 至 K）
+- Scope: G009 / `.ai-platform/specs/017-online-tool-phase-1/`（`spec.md`、`plan.md`、`tasks.md` 均为 Confirmed）
+- Amends: TDR-024 的 CSP `connect-src 'self'`——网站静态托管不变、不引入 Serverless Function 或数据库，但
+  `connect-src` 增加独立于网站的接收端源 `https://api.tellplot.com`；该修订随 A1 一并获批（2026-11-30）。
+- Dependency default: 不新增仓库依赖。唯一可能的依赖例外是 G 中的 `@antv/g` 直接依赖，仍须单独批准。
+- Decision summary（2026-11-30）：A1 Cloudflare Worker + D1；B IndexedDB；C `.tellplot`；D “告知 + 可关闭”；
+  E 同步构造 `ClipboardItem` 加降级面板；F 不阻塞的探索任务 T166；G1 引擎修正 T154；H 不改引擎版本号；
+  I 轻量门禁扩展到 `apps/collector` 并附强制安全测试；J 自批次 A 上线日起算。另：数值解析按 spec R2 放宽（见 K）。
+
+### Context
+
+G009 需要三类此前不存在的能力：浏览器本地持久化、离开浏览器的匿名度量与邮箱请求、真正高清的图片输出。
+站点由 Vercel 纯静态托管，Cloudflare 为权威 DNS；`vercel.json` CSP 为 `connect-src 'self'`。SC-010 要统计
+“同一用户在 2 个以上不同自然周使用”，这要求浏览器内持久的匿名随机标识；只按页面计数、不保存标识的统计
+工具无法回答该问题。链接分享已定方向为 Cloudflare Worker 与 R2（未确认方向，第一阶段不做）。代码核实发现
+PNG 导出的 `pixelRatio` 大于屏幕 `devicePixelRatio` 时，输出是放大后的低分辨率位图（详见 `plan.md`）。
+
+### A. 度量与邮箱接收端
+
+| 选项 | SC-010 可答 | 成本 | 隐私与数据位置 | 中国大陆访问 | 维护量 | 与路线一致性 |
+| --- | --- | --- | --- | --- | --- | --- |
+| A1 Cloudflare Worker + D1（自建） | 是，SQL 直接按匿名标识与 ISO 周计数 | 免费额度内为 0（Workers 免费版约每日 10 万请求，D1 免费版约 5 GB 与每日 10 万行写入，以官方当前页面为准） | 完全自控：白名单、闭合 schema、不存 IP/UA；Cloudflare 作为基础设施仍能看到连接 IP | 不使用 Cloudflare 中国网络时可达但不稳定；`workers.dev` 不可用，必须绑定自有子域名 | 约两三百行代码、迁移与查询；需关注额度与运行时变更 | 同一供应商承载 DNS 与未来 R2 分享；一套运维 |
+| A2 Vercel Functions + 存储 | 是 | 函数免费额度可用；存储需另接第三方数据库（Marketplace），引入第二个数据供应商 | 自控程度同 A1；同源请求，无需改 CSP 或 CORS | 与站点本身相同（Vercel 在大陆可达性一般） | 与 A1 相当，另加数据库供应商账号 | 推翻 TDR-024“纯静态、无 Function、无数据库”；与未来 R2 分享分属两家 |
+| A3 Plausible（托管） | 否（无持久访客标识；若把匿名标识作为自定义属性上报，也无法在其界面做跨周留存，需导出自算） | 付费订阅（约每月 9 美元起） | 无 cookie，欧盟托管；属第三方处理者 | 未实测 | 低 | 不能收邮箱，仍需第二套接收端 |
+| A4 Umami（托管或自托管） | 部分（新版本支持自定义标识，需核实版本与托管版能力） | 托管有免费档但有限额；自托管需服务器与数据库 | 自托管自控；托管为第三方 | 未实测 | 自托管维护量高于 A1 | 不能收邮箱 |
+| A5 PostHog（托管） | 是，原生 distinct id 与留存分析 | 免费额度大（约每月 100 万事件） | 默认采集 IP、地理位置、UA 等，需逐项关闭；数据在美国或欧盟；属第三方处理者 | 未实测 | SDK 体积大，或改用原始 HTTP 接口；配置面大 | 不宜收邮箱（会把邮箱与访客标识关联） |
+
+- Decision（2026-11-30 所有者批准）：A1 Cloudflare Worker + D1。理由：只有 A1/A2/A5 能直接回答 SC-010；A1 同时
+  满足邮箱收集、完全控制字段、零费用与未来 R2 路线，且不推翻 TDR-024 的静态托管。A5 的默认采集面与第三方
+  处理和“不收集图表内容”的隐私承诺冲突。
+- 端点：Worker 绑定自定义子域名 `api.tellplot.com`（名称中性，降低被广告规则误拦概率），提供
+  `POST /v1/events` 与 `POST /v1/interest`（后者在批次 C 加入）。只接受 `Origin: https://tellplot.com`、
+  `Content-Type: text/plain`、请求体不超过 4 KB、每批不超过 20 个事件；CSP `connect-src` 增加该源（TDR-024
+  修订已获批）。不采用 Vercel 外部 rewrite 同源代理。
+- 数据：D1 `events(anon_id, event, props, app_version, day, iso_week)` 与 `interest(email, day, placement,
+  consent_version)`；`day` 与 `iso_week` 由服务端按 `Asia/Shanghai` 写入，不保存精确时间、IP、UA、referrer。
+  事件保留 180 天后删除（Cron 或手动执行 SQL）。`interest` 记录只用于专业版上线通知，通知发出后删除，且自
+  提交日起最长保存 12 个月。
+- 代码位置：`apps/collector/`（private workspace package `@tellplot/collector`，无运行时依赖）：`src/`（请求处理为
+  可在 Node 中测试的纯函数，D1 只通过本地声明的最小接口访问，不引入 `@cloudflare/workers-types`）、
+  `migrations/0001_init.sql`、`queries/`（SC 口径）、`tests/`、`wrangler.toml`（不含 secret）。事件白名单定义一次：
+  放在 `apps/collector/src/contract.ts`，由 playground 以 workspace 依赖引用其 `./contract` 子路径。部署工具 `wrangler` 由所有者以固定版本 `npx` 执行，不写入 lockfile。
+- 所有者外部操作（远程基础设施，由所有者亲自执行，执行方不代办；本决定不构成代办授权）：
+  1. 在 Cloudflare 创建 D1 数据库并执行 `migrations/0001_init.sql`。
+  2. 创建 Worker 并绑定 D1；关闭 Workers Logs / Logpush 等请求日志。
+  3. 为 Worker 添加自定义域名 `api.tellplot.com`，确认不与指向 Vercel 的 apex 与 `www` 记录冲突。
+  4. 可选：配置 Cron 清理与速率限制规则。
+  5. 在 Vercel 只为 Production 环境设置 `VITE_TELLPLOT_COLLECTOR_URL`。
+  6. 上线后执行冒烟并删除冒烟数据。
+
+### B. 本地图表库存储
+
+| 选项 | 取舍 |
+| --- | --- |
+| localStorage | 同步、只存字符串、单源约 5 MB；大表格或多张图时容易触顶，写入阻塞主线程 |
+| IndexedDB（采用） | 异步、配额大、结构化对象与事务；原生 API 较繁琐，需要手写约一百行适配；不引入 `idb` 等依赖 |
+| OPFS / File System Access | 能力更强，但浏览器支持与权限交互不一致，超出第一阶段需要 |
+
+- Decision（2026-11-30 按推荐批准）：图表存入 IndexedDB；只有匿名标识、统计开关、说明已读等小型偏好放
+  localStorage。
+- Schema: 数据库 `tellplot`，`version` 整数只描述 object store 结构（初始 1，store `charts`，keyPath `id`，索引
+  `updatedAt`）。每条记录 `{ recordVersion: 1, id, name, createdAt, updatedAt, document }`，`document` 与图表文件
+  的 `chart` 字段同形。读取时先查 `recordVersion`，再用公共校验器校验配置与视图；未知版本或校验失败的记录标为
+  “无法打开”，不修复、不猜测。将来版本升级只允许逐版本、有测试的显式迁移函数（FR-011）。
+- 容量与清除：用 `navigator.storage.estimate()` 在库面板显示用量；`QuotaExceededError` 明确提示并建议导出文件；
+  `navigator.storage.persist()` 只在用户点击“避免浏览器自动清理”时申请（Firefox 会弹出权限询问）。需要告知的
+  清除风险：用户清除站点数据、无痕模式、Safari 对 7 天未交互站点清除脚本可写存储（同时会重置匿名标识）。
+
+### C. 图表文件格式
+
+- Options: `.tellplot`（内容为 JSON）；`.tellplot.json`；zip 容器（需要依赖，拒绝）；嵌入 PNG 元数据（有吸引力
+  但第一阶段不做）。
+- Decision（2026-11-30 按推荐批准）：扩展名 `.tellplot`，UTF-8 JSON，下载 MIME `application/json`；导入选择框同时接受 `.tellplot`
+  与 `.json`，以内容校验为准。`.tellplot.json` 易与现有“ViewSpec JSON”导出混淆。
+- 结构：
+
+  ```json
+  {
+    "format": "tellplot.chart",
+    "formatVersion": 1,
+    "name": "2026 Q3 利润桥",
+    "savedAt": "2026-11-24T08:00:00.000Z",
+    "chart": {
+      "config": { "type": "waterfall", "data": {}, "appearance": {}, "locale": "zh-CN" },
+      "view": {}
+    }
+  }
+  ```
+
+  `config` 只含 `type`、`data`、`appearance`、`locale`；引擎 schema 版本由 `data.schemaVersion` 与
+  `view.schemaVersion` 自身承载，`formatVersion` 只描述外壳。
+- 校验：文件不超过 2 MB；外壳字段闭合（未知字段拒绝）；`formatVersion` 必须等于已支持版本，更高版本提示“需要
+  更新版本的 TellPlot”；`validateChartConfig`、`validateViewSpec`、`chartType` 一致性与瀑布 `projectWaterfall`
+  全部通过才导入。不做签名或哈希：文件可被任意编辑，完整校验才是安全边界。
+
+### D. 匿名标识与隐私口径
+
+- 匿名标识：首次需要发送事件时用 `crypto.randomUUID()` 生成，存 localStorage，不设过期；不使用 cookie、
+  不做指纹、不与邮箱关联。隐私页提供“重置匿名标识”和“关闭使用统计”；检测到 `navigator.globalPrivacyControl`
+  为 true 时默认不发送。
+- 事件白名单（全部属性为枚举、布尔或分桶）：`workbench_opened`；`chart_created { source: paste|sample|file,
+  family: waterfall|categorical, series: 1|2|3|4, rows: 1-10|11-30|31-100|101-200, first: bool,
+  elapsed: <30s|30-60s|60-120s|>120s|none }`；`import_failed { source, code }`（`code` 为导入错误码枚举）；
+  `data_updated { mode: panel|repaste, reset: bool }`；`view_edited`（每张图每次会话最多一次）；`chart_reopened`；
+  `exported { format: png|svg|copy|file, scale: 1|2|3|none, transparent: bool|none }`；
+  `export_failed { format, code }`；`copy_fallback_shown`；`pro_opened { placement: workbench|home }`；
+  `pro_email_submitted`。公共字段只有 `anonymousId`、`event`、`props`、`appVersion`（构建提交短哈希）。
+- 收集：上述事件、服务端写入的日期与 ISO 周。不收集：金额、项目名称、标签、序列名称、注释、图表与文件名称、
+  任何自由文本、URL、referrer、IP（不写入数据库）、User-Agent、屏幕尺寸、语言、时区。邮箱只在用户主动提交时
+  收集，单独存放，不与匿名标识关联。
+- 告知方式（2026-11-30 所有者决定）：“告知 + 可关闭”——首次进入工作台显示非阻断说明并链接隐私页，发送不
+  等待确认；用户可随时关闭统计或重置标识。不采用“事先同意”。持久匿名标识与邮箱在《个人信息保护法》与欧盟
+  ePrivacy 下的定性由所有者自行判断，本 TDR 不构成法律意见。
+- 隐私页取值（2026-11-30 按推荐批准）：事件保存 180 天；邮箱保存期限见 A；联系与删除请求渠道为 `SUPPORT.md`
+  所列 GitHub Issues / Discussions，不另设邮箱，并提醒用户不要在公开渠道写出邮箱地址、金额或业务名称。
+  专业版能力文案由实现时起草，所有者在批次 C 上线前过目。
+
+### E. 复制图片的浏览器兼容
+
+- 能力：Chromium 支持 `navigator.clipboard.write` 写入 `image/png`（安全上下文、用户激活、文档聚焦）；Safari
+  支持，但要求在用户手势的同步调用中构造 `ClipboardItem`，图片以 `Promise<Blob>` 传入；Firefox 自 127 起默认
+  启用 `ClipboardItem` 写入（版本下限以实现时实测为准）；`ClipboardItem.supports('image/png')` 只在较新版本存在，
+  不能作为唯一检测。
+- Decision（2026-11-30 按推荐批准）：统一在点击处理函数内同步构造 `new ClipboardItem({ 'image/png': exportPromise })`；不存在
+  `ClipboardItem` 或写入被拒时，打开降级面板显示该 PNG（可右键“复制图片”）并提供下载。复制默认白色背景与 2x：
+  Windows 剪贴板位图与部分办公、聊天软件对透明通道处理不一致，透明背景只通过下载提供。
+- 验证：Chromium 自动化（授权剪贴板权限后读回）；Safari、Firefox 与粘贴进 PowerPoint、Word、钉钉、飞书、微信
+  为上线前人工抽查，不进入轻量门禁。
+
+### F. US-011 SVG 转形状探索
+
+- Decision（2026-11-30 按推荐批准）：作为独立任务 T166，不改代码、不作为验收条件、不阻塞任何批次；由所有者在 Windows 与 macOS
+  PowerPoint 中用 3 类现有 SVG 导出执行，结论写入 feature 目录 `research-svg-powerpoint.md`，作为 PowerPoint
+  插件方向的输入。可在批次 A 开发期间并行进行。
+
+### G. PNG 高倍率实现路径
+
+- G1 引擎修正（T154）：离屏 PNG 渲染使用请求的 `pixelRatio` 作为渲染像素比。优点：PNG 语义仍由引擎
+  单一实现，所有宿主受益，同时修复现有 2x 在 100% 缩放屏幕上的模糊。代价：触及 `packages/editor`，适用完整
+  门禁；若实现需要把 `@antv/g` 列为直接依赖，则属于依赖闸门。不改变公共 API。
+- G2 工作台栅格化：工作台用公共 SVG 导出，在 `<img>` + canvas 中按倍率栅格化。优点：只改 `apps/playground`，
+  轻量门禁。代价：形成第二条 PNG 路径，PNG 改由 SVG renderer 产出，屏幕/PNG 一致性需要重新证明；Safari 对 SVG
+  图像绘制到 canvas 的限制需要实测。
+- Decision（2026-11-30 所有者批准）：G1，批准 T154 修改引擎层并适用完整门禁。若实现需要把 `@antv/g` 列为
+  直接依赖，仍是单独的依赖闸门；如果 T154 characterization 证明无法在不新增依赖、不改变布局的前提下实现，
+  停止并回到所有者在“批准 `@antv/g` 直接依赖”与 G2 之间选择。
+
+### H. 引擎版本号
+
+- Decision（2026-11-30 按推荐批准）：G009 期间不修改 `packages/tellplot/package.json` 的 `2.0.0` 与 release descriptor，引擎变更记入
+  CHANGELOG `Unreleased`。2.0.0 之后的版本为 `FSL-1.1-MIT` 且暂停 npm 发布（CD-013）；T154 不改变公共 API，
+  恢复发布时可作为 patch 或 minor，由所有者届时决定。改动版本号会连带 release descriptor、workflow 与发布测试，
+  在不发布的前提下没有收益。
+
+### I. 接收端适用的质量门禁
+
+- 现状：`constitution.md` 的轻量门禁只覆盖 `apps/playground`；`apps/collector` 既不在轻量门禁范围，也不属于
+  引擎完整门禁的对象。
+- Decision: 用户于 2026-11-30 批准修订章程（0.7.0），把轻量门禁扩展到 `apps/collector`，并追加强制项：
+  闭合 schema 与白名单拒绝测试、请求体大小与来源限制测试、“写入记录不含 IP/U
+  A/自由文本”测试、迁移与查询在样本数据上的测试。不运行浏览器 E2E，不要求三层终审与逐任务 evidence；
+  Security And Privacy 要求不放宽。
+
+### J. SC-010 统计起点
+
+- 选项：自批次 A 上线日起算 8 周；或自批次 B（本地库）上线日起算。
+- Decision（2026-11-30 所有者按推荐决定）：自批次 A 上线日（`Asia/Shanghai`）起算连续 8 周，与“度量必须在批次
+  A 上线”一致，复盘时注明 B 的上线日期。口径已在 A 上线前固定，不在事后改选。
+
+### K. 表格数值解析放宽（2026-11-30 所有者决定）
+
+- Decision：spec R2 接受显示为横线的零（`-`、`—`、`–`，按 0 处理并标记）、百分数（表面数字，同列必须一致）与
+  数量单位 `千`、`万`、`百万`、`千万`、`亿`、`K`/`k`（整表同一单位保留表面数字并作为展示单位，不一致时十进制
+  精确换算为基础数值并告知）；拒绝歧义单位 `M`/`m`/`MM`/`B`/`bn` 与其他后缀；表头中的单位写法不参与推断；
+  真正的空单元格仍拒绝。
+- 引擎能力核实：公共 `numberFormat` 只有小数位与 `currencyDisplay`，`currency` 只接受 ISO 币种代码，轴没有标题，
+  因此引擎不能在数值标签上显示 `%` 或单位后缀。不新增引擎公共 API；退路为数据面板常驻说明、用户主动点击的
+  “在标题中注明单位”（只改 `appearance.title`）与导出前提醒，详见 `plan.md`。
+- 换算精度：十进制文本移位后一次 `Number()`，不做浮点乘法；锚点校验仍由 `projectWaterfall` 的补偿求和与 ULP
+  容差执行；锚点计算值用 `BigInt` 十进制精确求和显示。
+- 不引入依赖，不改 `packages/*`。
+
+### Constitution Check
+
+- P-002/P-003：数据面板产生新 `SourceData`，图表编辑仍只改 `ViewSpec`；满足。
+- P-004/CD-003/NFR-005：度量与存储只在在线工具与接收端；引擎不发起网络请求；事件不含用户内容；满足。
+- P-006：G1 保持 G2 渲染所有权；满足。
+- P-005：K 的横线零不是缺失值，空单元格仍拒绝；换算为十进制精确移位，不削弱合计校验；满足。
+- Dependency Policy：无新增依赖；`@antv/g` 仅在 G1 实现需要时单独审批。
+- Goal-Level Delivery：远程基础设施、合入 `main`、章程修订与依赖例外均保留独立人工闸门。
+
 ## Approval Gate
 
 TDR-001 至 TDR-003、TDR-007 至 TDR-018、TDR-020 至 TDR-024 已获得用户明确批准；TDR-004 至 TDR-006
@@ -573,3 +770,10 @@ T142-T145 Work Graph；T142-T145与 G003-R1已于同日完成目标级验收并�
 G003-R2B与 T146-T149已于2026-08-31完成 remote reconciliation、clean-source candidate、受保护 Git handoff、
 fresh CI、merge与用户目标级验收，均标记为 `Accepted`。Public release、tag、npm publish、GitHub Release或
 production promotion仍需独立审批，并运行对应兼容性、许可证和包边界检查。
+
+TDR-027（G009 在线工具第一阶段）于 2026-11-24 起草，用户于 2026-11-30 明确批准并标记为 `Confirmed`：A1
+Cloudflare Worker + D1（随之批准对 TDR-024 的 CSP 修订）、B、C、D“告知 + 可关闭”、E、F、G1（批准 T154 修改
+引擎层）、H、J（自批次 A 上线日起算）与 K（数值解析放宽）；G009 spec、plan 与 T150-T166 work graph 同日
+`Confirmed`，可按 `.ai-platform/specs/017-online-tool-phase-1/` 执行。TDR-027-I 已决定：轻量门禁扩展到
+`apps/collector`（章程 0.7.0）。以下仍需独立批准或由所有者亲自执行：
+`@antv/g` 直接依赖、各批次合入 `main`、创建 D1/Worker、绑定子域名、配置 Vercel 环境变量与生产冒烟。

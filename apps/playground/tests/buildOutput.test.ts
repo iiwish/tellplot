@@ -58,6 +58,7 @@ describe('playground production bundle', () => {
         'examples/index.html',
         'docs/index.html',
         'playground/index.html',
+        'privacy/index.html',
       ]),
     );
 
@@ -83,5 +84,6 @@ describe('playground production bundle', () => {
     expect(socialImage.readUInt32BE(20)).toBe(630);
     expect(robots).toContain('Sitemap: https://tellplot.com/sitemap.xml');
     expect(sitemap).toContain('<loc>https://tellplot.com/playground</loc>');
+    expect(sitemap).toContain('<loc>https://tellplot.com/privacy</loc>');
   });
 });

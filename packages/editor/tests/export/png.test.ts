@@ -49,8 +49,6 @@ describe('PNG export adapter', () => {
       suggestedFilename: 'bridge.png',
     });
 
-    expect(output.width).toBe(800);
-    expect(output.height).toBe(480);
     expect(fillRect).toHaveBeenCalledWith(0, 0, 800, 480);
     expect(drawImage).toHaveBeenCalledWith(input, 0, 0, 800, 480);
     expect(result).toMatchObject({
@@ -60,6 +58,9 @@ describe('PNG export adapter', () => {
       height: 480,
     });
     expect(result.blob.size).toBeGreaterThan(0);
+    // The output backing store is released once the Blob exists; the result keeps its size.
+    expect(output.width).toBe(0);
+    expect(output.height).toBe(0);
   });
 
   it('rejects unavailable bitmap context and encoding without leaking browser errors', async () => {

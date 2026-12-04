@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
 
-import { activateInspectorPanel } from './editorPanels';
+import { activateInspectorPanel, showUsageGuide } from './editorPanels';
 
 interface Viewport {
   readonly width: number;
@@ -156,6 +156,8 @@ test('renders a real nonblank G2 canvas in the desktop analytical plane', async 
   expect(canvasBox).not.toBeNull();
   expect(canvasBox?.width ?? 0).toBeGreaterThan(400);
   expect(canvasBox?.height ?? 0).toBeGreaterThan(360);
+
+  await showUsageGuide(page);
 
   const usageBox = await page
     .getByRole('complementary', { name: '在项目中使用 TellPlot' })

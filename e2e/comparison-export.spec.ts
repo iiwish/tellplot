@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 
 import { expect, test, type Download, type Page } from '@playwright/test';
 
-import { activateInspectorPanel, activateOutlinePanel } from './editorPanels';
+import { activateInspectorPanel, activateOutlinePanel, showUsageGuide } from './editorPanels';
 
 const EDITOR = '[data-tellplot="editor"]';
 const MULTI_SELECT_MODIFIER: 'Meta' | 'Control' =
@@ -187,6 +187,7 @@ async function inspectSvg(
 }
 
 async function setComparisonLegend(page: Page, legend: boolean) {
+  await showUsageGuide(page);
   const input = page.getByRole('textbox', { name: 'TellPlot 图表配置' });
   const config = JSON.parse(await input.inputValue()) as {
     appearance?: { legend?: boolean };
@@ -361,6 +362,8 @@ for (const journey of [
     await activeInspector.getByRole('textbox', { name: '注释' }).fill(annotation);
     await activeInspector.getByRole('button', { name: '保存注释' }).click();
 
+    await showUsageGuide(page);
+
     const guide = page.getByRole('complementary', { name: '在项目中使用 TellPlot' });
     await guide.getByRole('tab', { name: '视图状态' }).click();
     await expect(page.getByRole('textbox', { name: 'TellPlot 视图状态' })).toHaveValue(
@@ -401,7 +404,10 @@ for (const journey of [
       mimeType: 'application/json',
       buffer: Buffer.from(viewJson),
     });
-    await expect(page.getByRole('status', { name: '文件状态' })).toContainText('VIEW_IMPORTED');
+    await expect(page.getByRole('status', { name: '文件状态' })).toHaveAttribute(
+      'data-status',
+      'VIEW_IMPORTED',
+    );
 
     await activateOutlinePanel(page);
     const restoredGroup = page.getByRole('treeitem', { name: new RegExp(groupLabel, 'u') });
@@ -446,6 +452,87 @@ for (const journey of [
     expect(pngReceipt?.width).toBeGreaterThan(600);
     expect(pngReceipt?.height).toBeGreaterThan(500);
     expect(pngReceipt?.nonwhite).toBeGreaterThan(500);
+  });
+}
+
+interface OffscreenDrawRecord {
+  readonly sourceWidth: number;
+  readonly sourceHeight: number;
+  readonly destinationWidth: number;
+  readonly destinationHeight: number;
+}
+
+/** Records every drawImage whose source is the offscreen G2 PNG canvas. */
+async function recordOffscreenDraws(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const records: OffscreenDrawRecord[] = [];
+    Object.defineProperty(window, '__tellplotOffscreenDraws', { value: records, writable: false });
+    const original: unknown = CanvasRenderingContext2D.prototype.drawImage;
+    Object.defineProperty(CanvasRenderingContext2D.prototype, 'drawImage', {
+      configurable: true,
+      writable: true,
+      value: function drawImage(this: CanvasRenderingContext2D, ...args: unknown[]): unknown {
+        const [source, , , destinationWidth, destinationHeight] = args;
+        if (
+          source instanceof HTMLCanvasElement &&
+          source.closest('[data-tellplot-offscreen-chart="canvas"]') !== null &&
+          typeof destinationWidth === 'number' &&
+          typeof destinationHeight === 'number'
+        ) {
+          records.push({
+            sourceWidth: source.width,
+            sourceHeight: source.height,
+            destinationWidth,
+            destinationHeight,
+          });
+        }
+        if (typeof original !== 'function') {
+          throw new Error('Expected the native drawImage');
+        }
+        return Reflect.apply(original, this, args);
+      },
+    });
+  });
+}
+
+for (const scenario of [
+  { fixture: 'comparison-actual-budget', series: 2 },
+  { fixture: 'comparison-four-series', series: 4 },
+] as const) {
+  test(`${scenario.series}-series comparison 3x PNG renders at max(requested, screen) density`, async ({
+    page,
+  }) => {
+    await recordOffscreenDraws(page);
+    await openComparison(page, scenario.fixture, 'column');
+    const screen = await page.evaluate(() => window.devicePixelRatio);
+    const box = await page.getByTestId('tellplot-chart').boundingBox();
+    expect(box).not.toBeNull();
+    const plot = { width: Math.round(box?.width ?? 0), height: Math.round(box?.height ?? 0) };
+
+    await page.getByRole('button', { name: '导出' }).click();
+    const triple = page.getByRole('menuitemradio', { name: '3x' });
+    await triple.click();
+    await expect(triple).toHaveAttribute('aria-checked', 'true');
+    const download = page.waitForEvent('download');
+    await page.getByRole('menuitem', { name: 'PNG 图像' }).click();
+    const receipt = await inspectPng(page, await readDownload(await download));
+
+    const draws = await page.evaluate(() => [
+      ...(Reflect.get(window, '__tellplotOffscreenDraws') as OffscreenDrawRecord[]),
+    ]);
+    expect(
+      draws.length,
+      'PNG export drew nothing from an offscreen [data-tellplot-offscreen-chart="canvas"] source',
+    ).toBeGreaterThan(0);
+    const density = Math.max(3, Math.ceil(screen));
+    expect(draws.at(-1)).toEqual({
+      sourceWidth: plot.width * density,
+      sourceHeight: plot.height * density,
+      destinationWidth: plot.width * 3,
+      destinationHeight: plot.height * 3,
+    });
+    expect(receipt).toMatchObject({ width: plot.width * 3, height: plot.height * 3 });
+    expect(receipt?.nonwhite).toBeGreaterThan(4500);
   });
 }
 

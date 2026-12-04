@@ -1,0 +1,26 @@
+{
+  "name": "@tellplot/collector",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Anonymous usage event receiver for the TellPlot online tool (Cloudflare Worker + D1)",
+  "license": "FSL-1.1-MIT",
+  "homepage": "https://tellplot.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/iiwish/tellplot.git",
+    "directory": "apps/collector"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./contract": "./src/contract.ts",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.contract.json && tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.test.json",
+    "test": "vitest run --root ../.. --project collector-unit"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}

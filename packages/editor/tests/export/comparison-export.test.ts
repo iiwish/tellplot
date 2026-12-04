@@ -7,8 +7,10 @@ import { exportSvgChart } from '../../src/export/svgExport';
 const g2Mock = vi.hoisted(() => {
   class Chart {
     static specs: unknown[] = [];
+    static canvasResizes: { devicePixelRatio?: number; width: number; height: number }[] = [];
 
     readonly container: HTMLElement;
+    readonly canvasConfig: { devicePixelRatio?: number } = {};
     readonly renderer: unknown;
     spec: unknown;
 
@@ -46,6 +48,19 @@ const g2Mock = vi.hoisted(() => {
         this.container.append(canvas);
       }
       return Promise.resolve();
+    }
+
+    getContext(): {
+      canvas: { getConfig(): { devicePixelRatio?: number }; resize(w: number, h: number): void };
+    } {
+      return {
+        canvas: {
+          getConfig: () => this.canvasConfig,
+          resize: (width, height) => {
+            Chart.canvasResizes.push({ ...this.canvasConfig, width, height });
+          },
+        },
+      };
     }
 
     destroy(): void {
@@ -115,6 +130,7 @@ function intervalSpec(): {
 
 beforeEach(() => {
   g2Mock.Chart.specs = [];
+  g2Mock.Chart.canvasResizes = [];
 });
 
 describe('comparison image export', () => {
@@ -237,7 +253,72 @@ describe('comparison image export', () => {
     );
 
     expect(intervalSpec().legend).toEqual({ color: false });
+    expect(g2Mock.Chart.canvasResizes).toEqual([{ devicePixelRatio: 2, width: 640, height: 360 }]);
     expect(result).toMatchObject({ mimeType: 'image/png', width: 1280, height: 720 });
     expect(result.blob.size).toBeGreaterThan(0);
+  });
+
+  it('releases every bitmap and host across consecutive 1x, 3x and 2x exports', async () => {
+    vi.restoreAllMocks();
+    const canvases: HTMLCanvasElement[] = [];
+    const drawn: number[][] = [];
+    const createElement = document.createElement.bind(document);
+    vi.spyOn(document, 'createElement').mockImplementation(tagName => {
+      const element = createElement(tagName);
+      if (tagName.toLowerCase() === 'canvas') {
+        const canvas = element as HTMLCanvasElement;
+        canvases.push(canvas);
+        vi.spyOn(canvas, 'getContext').mockReturnValue({
+          fillStyle: '',
+          fillRect: vi.fn(),
+          drawImage: vi.fn((_source: unknown, ...rest: number[]) => drawn.push(rest)),
+        } as unknown as CanvasRenderingContext2D);
+        Object.defineProperty(canvas, 'toBlob', {
+          configurable: true,
+          value: (callback: BlobCallback) =>
+            callback(new Blob(['nonblank-png'], { type: 'image/png' })),
+        });
+      }
+      return element;
+    });
+
+    const sizes: { width: number; height: number; blob: number }[] = [];
+    for (const pixelRatio of [1, 3, 2]) {
+      const result = await exportPngChart(
+        {
+          generation: 'comparison',
+          chartType: 'column',
+          ownerDocument: document,
+          projection,
+          series,
+          title: 'Comparison PNG',
+          locale: 'en-US',
+          currency: 'USD',
+          width: 640,
+          height: 360,
+          annotations: {},
+          emphasis: {},
+          appearance: { legend: false },
+        },
+        { format: 'png', pixelRatio, background: '#ffffff', suggestedFilename: 'c.png' },
+      );
+      sizes.push({ width: result.width, height: result.height, blob: result.blob.size });
+      expect(document.querySelector('[data-tellplot-offscreen-chart]')).toBeNull();
+    }
+
+    expect(sizes).toEqual([
+      { width: 640, height: 360, blob: 12 },
+      { width: 1920, height: 1080, blob: 12 },
+      { width: 1280, height: 720, blob: 12 },
+    ]);
+    expect(drawn).toEqual([
+      [0, 0, 640, 360],
+      [0, 0, 1920, 1080],
+      [0, 0, 1280, 720],
+    ]);
+    expect(g2Mock.Chart.canvasResizes.map(entry => entry.devicePixelRatio)).toEqual([1, 3, 2]);
+    // Three offscreen sources and three outputs, all released after encoding.
+    expect(canvases).toHaveLength(6);
+    expect(canvases.every(canvas => canvas.width === 0 && canvas.height === 0)).toBe(true);
   });
 });

@@ -630,7 +630,10 @@ test('canonical quickstart survives the exact production-preview workflow', asyn
     mimeType: 'application/json',
     buffer: Buffer.from(json),
   });
-  await expect(page.getByRole('status', { name: '文件状态' })).toContainText('VIEW_IMPORTED');
+  await expect(page.getByRole('status', { name: '文件状态' })).toHaveAttribute(
+    'data-status',
+    'VIEW_IMPORTED',
+  );
   await expect(page.locator(EDITOR)).toHaveAttribute('data-view-revision', '10');
   expect(await rootOrder(page)).toEqual(finalRootOrder);
   await expect(page.getByRole('button', { name: '展开 成本压力' })).toHaveAttribute(

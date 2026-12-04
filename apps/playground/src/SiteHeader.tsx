@@ -1,5 +1,5 @@
 import { ArrowUpRight, Menu, SquareTerminal, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import type { SitePage } from './siteRouting';
 import { SiteLink } from './SiteLink';
@@ -17,6 +17,8 @@ const MOBILE_NAV_ITEMS = [
 export interface SiteHeaderProps {
   readonly page: SitePage;
   readonly onNavigate: (href: string) => void;
+  /** Optional content shown in the header row between the navigation and the actions. */
+  readonly notice?: ReactNode;
 }
 
 function GitHubMark(): React.JSX.Element {
@@ -27,7 +29,7 @@ function GitHubMark(): React.JSX.Element {
   );
 }
 
-export function SiteHeader({ page, onNavigate }: SiteHeaderProps): React.JSX.Element {
+export function SiteHeader({ page, onNavigate, notice }: SiteHeaderProps): React.JSX.Element {
   const [mobileOpen, setMobileOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -51,7 +53,7 @@ export function SiteHeader({ page, onNavigate }: SiteHeaderProps): React.JSX.Ele
   };
 
   return (
-    <header className="site-header">
+    <header className={notice ? 'site-header site-header--with-notice' : 'site-header'}>
       <div className="site-header__inner">
         <SiteLink className="site-brand" href="/" onNavigate={onNavigate} ariaLabel="TellPlot 首页">
           <span className="site-brand__mark" aria-hidden="true">
@@ -75,6 +77,8 @@ export function SiteHeader({ page, onNavigate }: SiteHeaderProps): React.JSX.Ele
             </SiteLink>
           ))}
         </nav>
+
+        {notice}
 
         <div className="site-header__actions">
           <a

@@ -1,7 +1,7 @@
 export const SITE_ORIGIN = 'https://tellplot.com';
 
 export interface SiteMetadata {
-  readonly path: '/' | '/examples' | '/docs' | '/playground';
+  readonly path: '/' | '/examples' | '/docs' | '/playground' | '/privacy';
   readonly title: string;
   readonly description: string;
   readonly canonicalUrl: string;
@@ -31,6 +31,13 @@ export const SITE_METADATA = {
     title: '在线编辑 | TellPlot',
     description: '实时编辑 TellPlot 公共图表配置与视图状态，并同步查看结构和图形变化。',
     canonicalUrl: `${SITE_ORIGIN}/playground`,
+  },
+  privacy: {
+    path: '/privacy',
+    title: '隐私说明 | TellPlot',
+    description:
+      'TellPlot 在线工具收集哪些匿名使用统计、不收集什么、保存多久，以及如何关闭统计与重置匿名标识。',
+    canonicalUrl: `${SITE_ORIGIN}/privacy`,
   },
 } as const satisfies Record<string, SiteMetadata>;
 

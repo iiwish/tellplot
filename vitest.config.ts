@@ -3,6 +3,10 @@ import { fileURLToPath } from 'node:url';
 
 const workspaceAliases = [
   {
+    find: '@tellplot/collector/contract',
+    replacement: fileURLToPath(new URL('./apps/collector/src/contract.ts', import.meta.url)),
+  },
+  {
     find: '@tellplot/core',
     replacement: fileURLToPath(new URL('./packages/core/src/index.ts', import.meta.url)),
   },
@@ -101,6 +105,14 @@ export default defineConfig({
           name: 'playground-unit',
           testTimeout: 15_000,
           include: ['apps/playground/tests/**/*.test.ts'],
+          environment: 'node',
+        },
+      },
+      {
+        test: {
+          name: 'collector-unit',
+          testTimeout: 15_000,
+          include: ['apps/collector/tests/**/*.test.ts'],
           environment: 'node',
         },
       },

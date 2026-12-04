@@ -49,6 +49,15 @@ function renderRouteShell(source: string, metadata: SiteMetadata): string {
     );
 }
 
+/**
+ * Build version reported by anonymous telemetry: the short Git commit hash that Vercel exposes to
+ * builds as `VERCEL_GIT_COMMIT_SHA`. Local builds without it report nothing, so they never send.
+ */
+function telemetryAppVersion(): string {
+  const sha = process.env['VERCEL_GIT_COMMIT_SHA']?.trim().toLowerCase() ?? '';
+  return /^[0-9a-f]{7,40}$/u.test(sha) ? sha.slice(0, 7) : '';
+}
+
 function staticRouteShells(): Plugin {
   return {
     name: 'tellplot-static-route-shells',
@@ -82,6 +91,9 @@ function staticRouteShells(): Plugin {
 
 export default defineConfig({
   plugins: [react(), staticRouteShells()],
+  define: {
+    'import.meta.env.VITE_TELLPLOT_APP_VERSION': JSON.stringify(telemetryAppVersion()),
+  },
   build: {
     rolldownOptions: {
       output: {
@@ -102,6 +114,10 @@ export default defineConfig({
   },
   resolve: {
     alias: [
+      {
+        find: '@tellplot/collector/contract',
+        replacement: fileURLToPath(new URL('../collector/src/contract.ts', import.meta.url)),
+      },
       {
         find: '@tellplot/core',
         replacement: fileURLToPath(new URL('../../packages/core/src/index.ts', import.meta.url)),

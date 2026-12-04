@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
+import { showUsageGuide } from './editorPanels';
+
 const EDITOR = '[data-tellplot="editor"]';
 const MULTI_SELECT_MODIFIER: 'Meta' | 'Control' =
   process.platform === 'darwin' ? 'Meta' : 'Control';
@@ -14,6 +16,7 @@ async function replaceConfig(
   page: Page,
   update: (config: Record<string, unknown>) => void,
 ): Promise<void> {
+  await showUsageGuide(page);
   const input = page.getByRole('textbox', { name: 'TellPlot 图表配置' });
   const config = JSON.parse(await input.inputValue()) as Record<string, unknown>;
   update(config);
@@ -25,6 +28,7 @@ test('valid public config edits update the chart without executing JavaScript', 
   page,
 }) => {
   await openEditor(page);
+  await showUsageGuide(page);
   const input = page.getByRole('textbox', { name: 'TellPlot 图表配置' });
   await expect(input).toBeVisible();
   await expect(page.locator('textarea[aria-label="TellPlot 视图状态"]')).toBeHidden();
@@ -49,6 +53,7 @@ test('valid public config edits update the chart without executing JavaScript', 
 
 test('invalid drafts stay editable and preserve the last valid chart', async ({ page }) => {
   await openEditor(page);
+  await showUsageGuide(page);
   const input = page.getByRole('textbox', { name: 'TellPlot 图表配置' });
   const revisionBefore = await page.locator(EDITOR).getAttribute('data-view-revision');
   await input.fill('{');
@@ -71,6 +76,8 @@ test('right-side commands write the resulting ViewSpec to the separate public vi
   await page.getByRole('textbox', { name: '分组名称' }).fill('增长驱动');
   await page.getByRole('button', { name: '创建分组' }).click();
   await expect(page.locator(EDITOR)).toHaveAttribute('data-view-revision', '1');
+
+  await showUsageGuide(page);
 
   const guide = page.getByRole('complementary', { name: '在项目中使用 TellPlot' });
   await guide.getByRole('tab', { name: '视图状态' }).click();
@@ -97,6 +104,7 @@ test('right-side commands write the resulting ViewSpec to the separate public vi
 
 test('integration examples remain available beside the live public files', async ({ page }) => {
   await openEditor(page);
+  await showUsageGuide(page);
   const guide = page.getByRole('complementary', { name: '在项目中使用 TellPlot' });
   await guide.getByRole('tab', { name: '接入示例' }).click();
   await expect(guide.getByRole('tabpanel', { name: '安装' })).toContainText('pnpm add tellplot');

@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { showUsageGuide } from './editorPanels';
+
 test.describe('TellPlot 官网', () => {
   test('首页以真实图表呈现产品并切换图表家族', async ({ page }) => {
     await page.goto('/');
@@ -73,6 +75,8 @@ test.describe('TellPlot 官网', () => {
   test('工作台切换示例前保护尚未保存的编辑', async ({ page }) => {
     await page.goto('/playground');
 
+    await showUsageGuide(page);
+
     const configInput = page.getByRole('textbox', { name: 'TellPlot 图表配置' });
     const config = JSON.parse(await configInput.inputValue()) as {
       appearance: { title: string };
@@ -88,7 +92,7 @@ test.describe('TellPlot 官网', () => {
     });
     await page.getByRole('combobox', { name: '切换工作台示例' }).selectOption('comparison-column');
 
-    expect(prompt).toContain('切换示例会重置当前配置和视图');
+    expect(prompt).toContain('切换示例会替换当前图表的数据和视图');
     await expect(page).toHaveURL(/\/playground$/);
     await expect(page.getByRole('combobox', { name: '切换工作台示例' })).toHaveValue('waterfall');
     await expect(page.getByRole('heading', { name: '尚未保存的经营图' })).toBeVisible();
@@ -106,7 +110,7 @@ test.describe('TellPlot 官网', () => {
       'data-chart-type',
       'column',
     );
-    await expect(page.getByRole('main', { name: 'TellPlot 参考编辑器' })).toBeVisible();
+    await expect(page.getByRole('main', { name: 'TellPlot 在线工具' })).toBeVisible();
 
     await page.goBack();
     await expect(page).toHaveURL(/\/examples$/);

@@ -110,19 +110,27 @@ describe('public package generation compatibility', () => {
     expect(parseViewSpec(serializeViewSpec(initial.value), source)).toEqual(initial);
   });
 
-  it('proves the exhaustive-union source break and the explicit schema-3 migration', () => {
-    const run = (config: string) =>
-      spawnSync('pnpm', ['exec', 'tsc', '-p', config, '--pretty', 'false'], {
-        cwd: root,
-        encoding: 'utf8',
-      });
-    const before = run('packages/editor/tests/package/fixtures/tsconfig.before.json');
-    const after = run('packages/editor/tests/package/fixtures/tsconfig.after.json');
+  // Two synchronous `tsc` child processes take about 1.6 s idle but exceeded the 15 s default when the
+  // machine was saturated (reproduced with five concurrent suites plus CPU load), so allow 60 s.
+  it(
+    'proves the exhaustive-union source break and the explicit schema-3 migration',
+    {
+      timeout: 60_000,
+    },
+    () => {
+      const run = (config: string) =>
+        spawnSync('pnpm', ['exec', 'tsc', '-p', config, '--pretty', 'false'], {
+          cwd: root,
+          encoding: 'utf8',
+        });
+      const before = run('packages/editor/tests/package/fixtures/tsconfig.before.json');
+      const after = run('packages/editor/tests/package/fixtures/tsconfig.after.json');
 
-    expect(before.status).not.toBe(0);
-    expect(`${before.stdout}${before.stderr}`).toMatch(
-      /error TS2322: Type 'CategoricalComparisonSourceData' is not assignable to type 'never'/u,
-    );
-    expect(after.status, `${after.stdout}${after.stderr}`).toBe(0);
-  });
+      expect(before.status).not.toBe(0);
+      expect(`${before.stdout}${before.stderr}`).toMatch(
+        /error TS2322: Type 'CategoricalComparisonSourceData' is not assignable to type 'never'/u,
+      );
+      expect(after.status, `${after.stdout}${after.stderr}`).toBe(0);
+    },
+  );
 });

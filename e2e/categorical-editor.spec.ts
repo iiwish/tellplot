@@ -35,6 +35,11 @@ async function openCategorical(page: Page, layout: CategoricalLayout): Promise<v
     page.locator(`${EDITOR}[data-editor-state="ready"][data-chart-type="${layout}"]`),
   ).toBeVisible();
   await expect(page.getByTestId('tellplot-chart').locator('canvas').first()).toBeVisible();
+  // Wait for the renderer's own settled signal, not just a visible (possibly still empty) canvas.
+  await expect(page.getByTestId('tellplot-chart-stage')).toHaveAttribute(
+    'data-render-state',
+    'ready',
+  );
 }
 
 async function readDownload(download: Download): Promise<Buffer> {
@@ -314,7 +319,9 @@ for (const layout of ['column', 'bar'] as const) {
 
     const svgDownload = await chooseExport(page, 'SVG 图像');
     const svg = (await readDownload(svgDownload)).toString('utf8');
-    expect(svgDownload.suggestedFilename()).toBe('2026-h1-category-performance.svg');
+    expect(svgDownload.suggestedFilename()).toBe(
+      `${layout === 'bar' ? '分类条形图' : '分类柱状图'}.svg`,
+    );
     expect(svg).toContain('<svg');
     expect(svg).toContain(layout === 'bar' ? '分类条形图' : '分类柱状图');
     expect(svg).toContain('订阅业务');
@@ -327,7 +334,9 @@ for (const layout of ['column', 'bar'] as const) {
 
     const pngDownload = await chooseExport(page, 'PNG 图像');
     const png = await readDownload(pngDownload);
-    expect(pngDownload.suggestedFilename()).toBe('2026-h1-category-performance.png');
+    expect(pngDownload.suggestedFilename()).toBe(
+      `${layout === 'bar' ? '分类条形图' : '分类柱状图'}.png`,
+    );
     expect(png.subarray(1, 4).toString('ascii')).toBe('PNG');
     const pixels = await page.evaluate(async base64 => {
       const bytes = Uint8Array.from(atob(base64), character => character.charCodeAt(0));

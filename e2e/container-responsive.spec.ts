@@ -1,6 +1,6 @@
 import { expect, test, type Locator } from '@playwright/test';
 
-import { activateInspectorPanel } from './editorPanels';
+import { activateInspectorPanel, showUsageGuide } from './editorPanels';
 
 const EDITOR = '[data-tellplot="editor"]';
 
@@ -144,6 +144,7 @@ test('comparison focus fallback follows visible responsive surfaces only', async
   const editor = page.locator(EDITOR);
   await expect(editor).toHaveAttribute('data-editor-state', 'ready');
   const host = page.locator('.tellplot-react-host');
+  await showUsageGuide(page);
   const configInput = page.getByRole('textbox', { name: 'TellPlot 图表配置' });
   const comparisonConfig = {
     type: 'column',

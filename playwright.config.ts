@@ -52,6 +52,12 @@ export default defineConfig({
   webServer: {
     command: `pnpm build && pnpm --filter @tellplot/playground exec vite preview --host 127.0.0.1 --port ${e2ePort} --strictPort`,
     url: e2eBaseUrl,
+    // Telemetry builds only for E2E: a reserved `.test` collector that `e2e/online-telemetry.spec.ts`
+    // intercepts with `page.route`, and a fixed hex build version. Pages served from 127.0.0.1 never send.
+    env: {
+      VITE_TELLPLOT_COLLECTOR_URL: 'https://collector.tellplot.test',
+      VERCEL_GIT_COMMIT_SHA: 'e2e0000',
+    },
     reuseExistingServer: false,
     // Keep multi-package startup bounded without changing any test or performance assertion timeout.
     timeout: 180_000,
