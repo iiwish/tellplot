@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 
 import type { D1DatabaseLike, D1PreparedStatementLike, D1Value } from '../../src/d1';
@@ -7,6 +7,12 @@ const collectorRoot = new URL('../../', import.meta.url);
 
 export function readCollectorFile(relativePath: string): string {
   return readFileSync(new URL(relativePath, collectorRoot), 'utf8');
+}
+
+export function migrationNames(): string[] {
+  return readdirSync(new URL('migrations/', collectorRoot))
+    .filter(name => name.endsWith('.sql'))
+    .sort();
 }
 
 /**
@@ -20,10 +26,17 @@ export class SqliteD1 implements D1DatabaseLike {
     this.db = new DatabaseSync(':memory:');
   }
 
+  /** 按文件名顺序执行全部迁移，与 `wrangler d1 migrations apply` 的顺序一致。 */
   static migrated(): SqliteD1 {
     const instance = new SqliteD1();
-    instance.db.exec(readCollectorFile('migrations/0001_init.sql'));
+    for (const name of migrationNames()) {
+      instance.applyMigration(name);
+    }
     return instance;
+  }
+
+  applyMigration(name: string): void {
+    this.db.exec(readCollectorFile(`migrations/${name}`));
   }
 
   prepare(sql: string): D1PreparedStatementLike {
