@@ -5,7 +5,7 @@ import type { TelemetryEvent } from '../src/contract';
 import { ALLOWED_ORIGIN, handleCollectorRequest } from '../src/handler';
 import { retentionCutoffDay } from '../src/storage';
 import worker from '../src/worker';
-import { SqliteD1, readCollectorFile } from './support/sqliteD1';
+import { SqliteD1, migrationNames, readCollectorFile } from './support/sqliteD1';
 
 // 第 4 类强制测试：迁移与查询在 Node 内置 SQLite（node:sqlite，与 D1 同为 SQLite 引擎）上真实执行，
 // 样本数据经由请求处理函数写入，而不是手写 INSERT。
@@ -121,7 +121,7 @@ function withLaunchDay(sql: string, day: string): string {
   return sql.replaceAll('__LAUNCH_DAY__', `'${day}'`);
 }
 
-describe('migration 0001_init', () => {
+describe('migrated schema', () => {
   it('creates only the columns allowed by TDR-027-A', () => {
     const db = SqliteD1.migrated();
     const columns = db.all("SELECT name FROM pragma_table_info('events') ORDER BY cid");
@@ -150,6 +150,16 @@ describe('migration 0001_init', () => {
     const broken: [number, string][] = [
       [0, '203.0.113.9'],
       [0, 'AAAAAAAA-aaaa-4aaa-8aaa-aaaaaaaaaaaa'],
+      [0, '11111111-aaaa-1aaa-8aaa-aaaaaaaaaaaa'],
+      [0, '11111111-aaaa-4aaa-7aaa-aaaaaaaaaaaa'],
+      [0, '11111111-aaaa-4aaa-caaa-aaaaaaaaaaaa'],
+      [0, '11111111-aaaa-4aaa-8aaa-aaaaaaaaaaa'],
+      [0, '11111111-aaaa-4aaa-8aaa-aaaaaaaaaaaaa'],
+      [0, '11111111aaaaa-4aaa-8aaa-aaaaaaaaaaaa'],
+      [0, '1111-111-aaaa-4aaa-8aaa-aaaaaaaaaaaa'],
+      [0, '11111111-aaaa-4aaa-8aaa-aaaaaaaaaaag'],
+      [0, '11111111-aaaa-4aaa-8aaa-aaaaaaaaaaa '],
+      [0, '11111111_aaaa_4aaa_8aaa_aaaaaaaaaaaa'],
       [1, 'Chart Created'],
       [2, 'not json'],
       [2, '["array"]'],
@@ -163,6 +173,65 @@ describe('migration 0001_init', () => {
       row[index] = value;
       expect(() => insert.run(...row), `${index}=${value}`).toThrow(/CHECK constraint failed/);
     }
+  });
+});
+
+describe('D1 platform limits', () => {
+  // D1 把 LIKE 与 GLOB 的模式限制在 50 字节以内，超过时语句在运行期失败；node:sqlite 默认上限
+  // 是 50000 字节，不会暴露这个问题，所以对最终 schema 里的每个模式做静态检查。
+  const D1_PATTERN_LIMIT_BYTES = 50;
+
+  it('keeps every LIKE and GLOB pattern in the final schema within the D1 limit', () => {
+    const db = SqliteD1.migrated();
+    const definitions = db
+      .all('SELECT sql FROM sqlite_master WHERE sql IS NOT NULL')
+      .map(row => String(row['sql']));
+    const patterns = definitions.flatMap(sql =>
+      [...sql.matchAll(/\b(?:GLOB|LIKE)\s+'((?:[^']|'')*)'/giu)].map(match => match[1] ?? ''),
+    );
+    expect(patterns.length).toBeGreaterThanOrEqual(4);
+    for (const pattern of patterns) {
+      expect(new TextEncoder().encode(pattern).length, pattern).toBeLessThanOrEqual(
+        D1_PATTERN_LIMIT_BYTES,
+      );
+    }
+  });
+
+  it('accepts every UUID v4 variant nibble', () => {
+    const db = SqliteD1.migrated();
+    const insert = db.db.prepare(
+      "INSERT INTO events (anon_id, event, props, app_version, day, iso_week) VALUES (?, 'chart_reopened', '{}', 'd6bd35a', '2026-12-01', '2026-W49')",
+    );
+    for (const variant of ['8', '9', 'a', 'b']) {
+      expect(
+        () => insert.run(`0123abcd-4567-4ef0-${variant}123-456789abcdef`),
+        variant,
+      ).not.toThrow();
+    }
+  });
+
+  it('keeps rows and indexes when a database created by 0001 is upgraded', () => {
+    const [first, ...rest] = migrationNames();
+    expect(first).toBe('0001_init.sql');
+    const db = new SqliteD1();
+    db.applyMigration('0001_init.sql');
+    db.db.exec(
+      `INSERT INTO events (anon_id, event, props, app_version, day, iso_week) VALUES ('${anon('a')}', 'chart_reopened', '{}', 'd6bd35a', '2026-12-01', '2026-W49')`,
+    );
+    for (const name of rest) {
+      db.applyMigration(name);
+    }
+    expect(db.all('SELECT anon_id, event, day FROM events')).toEqual([
+      { anon_id: anon('a'), event: 'chart_reopened', day: '2026-12-01' },
+    ]);
+    const indexes = db.all(
+      "SELECT name FROM sqlite_master WHERE type = 'index' AND name NOT LIKE 'sqlite_%' ORDER BY name",
+    );
+    expect(indexes.map(index => index['name'])).toEqual([
+      'events_anon_week',
+      'events_day',
+      'events_event_anon',
+    ]);
   });
 });
 

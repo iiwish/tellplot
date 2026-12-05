@@ -4,7 +4,7 @@ import type { D1DatabaseLike, D1Value } from './d1';
 
 /**
  * 写入列只有这六个：不保存精确时间、IP、User-Agent、referrer、URL 或任何请求头。
- * 列定义见 `migrations/0001_init.sql`。
+ * 列定义见 `migrations/` 下最新一次重建事件表的迁移。
  */
 export const INSERT_EVENT_SQL =
   'INSERT INTO events (anon_id, event, props, app_version, day, iso_week) VALUES (?1, ?2, ?3, ?4, ?5, ?6)';
