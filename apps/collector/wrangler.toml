@@ -21,8 +21,9 @@ enabled = false
 [[d1_databases]]
 binding = "DB"
 database_name = "tellplot-collector"
-# 所有者执行 `npx wrangler@<版本> d1 create tellplot-collector` 后，把输出的 database_id 填在这里。
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+# 生产数据库的标识（不是密钥）。重建数据库时，把 `npx wrangler@<版本> d1 create tellplot-collector`
+# 输出的 database_id 填在这里。
+database_id = "3fb1a23c-fd67-414c-990d-aa56ab162cd0"
 migrations_dir = "migrations"
 
 # 每日清理超过 180 天的事件：UTC 19:00 即 Asia/Shanghai 03:00。

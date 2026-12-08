@@ -20,7 +20,7 @@ apps/collector/
   migrations/         # D1 建表 SQL
   queries/            # SC-009、SC-010、SC-012 统计查询，保留期清理与按匿名标识删除
   tests/              # Vitest（node 环境）
-  wrangler.toml       # 部署配置占位
+  wrangler.toml       # 部署配置
 ```
 
 ## 端点
@@ -126,8 +126,8 @@ pnpm lint && pnpm typecheck && pnpm test:unit    # 全仓门禁
 固定的 wrangler 版本。在 `apps/collector/` 目录中执行：
 
 1. 登录：`npx wrangler@<版本> login`。
-2. 创建数据库：`npx wrangler@<版本> d1 create tellplot-collector`，把输出的 `database_id` 填入
-   `wrangler.toml` 的 `REPLACE_WITH_D1_DATABASE_ID`。
+2. 创建数据库（生产库已创建，仅重建时需要）：`npx wrangler@<版本> d1 create tellplot-collector`，把输出的
+   `database_id` 填入 `wrangler.toml`。
 3. 执行迁移：`npx wrangler@<版本> d1 migrations apply tellplot-collector --remote`。
 4. 确认 Cloudflare DNS 中没有已有的 `api` 记录，且不影响指向 Vercel 的 apex 与 `www` 记录。
 5. 部署：`npx wrangler@<版本> deploy`。`wrangler.toml` 已声明自定义域名 `api.tellplot.com`、关闭
