@@ -40,7 +40,7 @@
 | G005 - 四包公开稳定版发布 | Superseded | T130 的安全门禁由 G007 复用；四包公开目标由单包决策取代 |
 | G006 - 框架无关编辑器架构 | Accepted | T125-T129；内部四层架构、完整编辑器与质量门禁已验收 |
 | G007 - 单包分发与公开发布 | Accepted | T131；`tellplot@1.0.0` 已发布，内部 core/editor/React/Vue layers 保持 private |
-| G009 - 在线工具第一阶段 | Confirmed，待执行（批次 A） | T150-T166；spec/plan/tasks 位于 `017-online-tool-phase-1`，TDR-027 Confirmed（2026-11-30）；`apps/collector` 适用轻量门禁（章程 0.7.0） |
+| G009 - 在线工具第一阶段 | Confirmed，批次 A 已上线（2026-12-05），批次 B、C 待执行 | T150-T166；spec/plan/tasks 位于 `017-online-tool-phase-1`，TDR-027 Confirmed（2026-11-30）；`apps/collector` 适用轻量门禁（章程 0.7.0） |
 
 ## T001 - 确认产品设计与项目章程
 
@@ -332,6 +332,23 @@ Release与 dist-tag均未执行。
 授权或由所有者亲自执行：`@antv/g` 直接依赖、每个批次合入 `main`、创建 D1/Worker、绑定子域名、配置 Vercel
 环境变量与生产冒烟。
 
+### 批次 A 上线记录（T158）
+
+- 上线日（`Asia/Shanghai`）：**2026-12-05**。这是匿名度量开始累积的日期，作为 SC-010 8 周窗口的起点，窗口为
+  2026-12-05 至 2027-01-29；统计查询的 `__LAUNCH_DAY__` 取 `'2026-12-05'`。
+- 合入：批次 A 经 PR #10 合入 `main`（`f1bd013`，2026-12-04，CI 全部通过）；D1 模式长度修复经 PR #11 合入
+  （`bee2858`，2026-12-05，CI 全部通过）。页面功能自 2026-12-04 起在线，但当时未配置接收端地址，不发送事件。
+- 接收端：Cloudflare Worker 绑定 `api.tellplot.com`，D1 `tellplot-collector` 已执行迁移 0001 与 0002，每日清理
+  Cron 已配置。迁移 0001 的 `anon_id` 校验超过 D1 的 50 字节 GLOB 模式上限，导致写入返回 503；迁移 0002 以
+  等价的短条件重建事件表后恢复。
+- 站点：Vercel Production 配置 `VITE_TELLPLOT_COLLECTOR_URL=https://api.tellplot.com` 并重新部署，构建版本
+  `bee2858`。
+- 生产冒烟（2026-12-05）：CORS 预检 204；缺少 Origin 的请求 403；直接提交的合法事件 204 并入库；从
+  `https://tellplot.com/playground` 打开工作台后出现统计说明条，`workbench_opened` 入库。两条冒烟记录均已删除，
+  冒烟后事件表为 0 行。
+- 未在生产逐项冒烟：粘贴成图、PNG/SVG 导出、复制图片及其对应事件（已由合入前的 Chromium E2E 与完整浏览器
+  矩阵覆盖）；真实 Excel 与 WPS 剪贴板粘贴仍待所有者试用。
+
 | Task | 批次 | Status | Depends on | Gate |
 | --- | --- | --- | --- | --- |
 | T150 - 表格文本与数值解析 | A | Needs_Review | 无 | 轻量 |
@@ -342,7 +359,7 @@ Release与 dist-tag均未执行。
 | T155 - 高清导出与复制图片 | A | Needs_Review | T153、T154 | 轻量 |
 | T156 - 匿名度量客户端与隐私说明 | A | Needs_Review | 无 | 轻量 |
 | T157 - 度量接收端（事件端点） | A | Needs_Review | 无 | 轻量 + 强制安全测试 |
-| T158 - 批次 A 上线 | A | Pending | T153、T155、T156、T157；所有者外部操作 | 远程闸门 |
+| T158 - 批次 A 上线 | A | Needs_Review | T153、T155、T156、T157；所有者外部操作 | 远程闸门 |
 | T159 - 图表文件与库记录 schema | B | Pending | T158 | 轻量 |
 | T160 - 本地存储与自动保存 | B | Pending | T159 | 轻量 |
 | T161 - 图表库与图表文件 UI | B | Pending | T160 | 轻量 |

@@ -175,7 +175,7 @@ T150-T152、T154、T156、T157 之间没有文件交叠，可以并行；T153 �
 
 ### T158 - 批次 A 上线
 
-- Status: Pending
+- Status: Needs_Review（上线日 2026-12-05，记录见 `.ai-platform/docs/tasks.md` 的 G009 小节）
 - Gate: 远程闸门（所有者外部操作 + 合入 `main` 授权）
 - Size: 小
 - Depends on: T153、T155、T156、T157；所有者完成 `plan.md` External Operations 第 1 项
